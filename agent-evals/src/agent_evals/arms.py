@@ -1,14 +1,14 @@
 """Arm runtime: turn an :class:`ArmSpec` into a live proxy + ``base_url``.
 
-This module owns the lifecycle of one experiment arm. ``HeadroomArm`` is an async context
+This module owns the lifecycle of one experiment arm. ``IntelliContextArm`` is an async context
 manager that — depending on the spec — either resolves a provider-default ``base_url`` (A0
-direct, no proxy) or spawns a ``headroom proxy`` subprocess, waits for ``/readyz``, and tears
+direct, no proxy) or spawns a ``intellicontext proxy`` subprocess, waits for ``/readyz``, and tears
 it down on exit.
 
 Everything that varies between deployments (command, ports, ready path, timeouts, header/url
 shapes) comes from :class:`Settings`/:class:`ProxyLaunchConfig` or is passed as a parameter —
 nothing about the proxy invocation is hardcoded in logic here. The proxy flag names are verified
-against ``headroom/cli/proxy.py`` (``--port``, ``--no-optimize``, ``--mode token``, and ablation
+against ``intellicontext/cli/proxy.py`` (``--port``, ``--no-optimize``, ``--mode token``, and ablation
 flags such as ``--disable-kompress`` / ``--no-read-lifecycle`` / ``--code-aware``).
 """
 
@@ -30,20 +30,20 @@ from .models import ArmSpec, Provider, ProxyMode, TaskSavings
 
 logger = get_logger("arms")
 
-# Mode flags. Verified against headroom/cli/proxy.py:
+# Mode flags. Verified against intellicontext/cli/proxy.py:
 #   --no-optimize  -> passthrough (optimize disabled) for ProxyMode.OFF (A1).
 #   --mode token   -> compression enabled for ProxyMode.TOKEN (B).
-# These two literals are the *protocol* the headroom CLI exposes; they are not tunable knobs,
+# These two literals are the *protocol* the intellicontext CLI exposes; they are not tunable knobs,
 # so they live here as the single source of truth for the off/token mapping. The command head
-# (``headroom proxy``) and everything else come from Settings.
+# (``intellicontext proxy``) and everything else come from Settings.
 _PASSTHROUGH_FLAG = "--no-optimize"
 _MODE_OPTION = "--mode"
 
 
 def build_proxy_command(spec: ArmSpec, settings: Settings, port: int) -> list[str]:
-    """Build the ``headroom proxy`` argv for an arm. PURE — no I/O.
+    """Build the ``intellicontext proxy`` argv for an arm. PURE — no I/O.
 
-    Layout: ``settings.proxy.headroom_cmd`` + ``--port <port>`` + mode flag + ``spec.proxy_flags``.
+    Layout: ``settings.proxy.intellicontext_cmd`` + ``--port <port>`` + mode flag + ``spec.proxy_flags``.
 
     Raises ``ValueError`` if called for a direct (``proxy_mode is None``) arm — A0 never launches
     a proxy, so building a command for it is a programming error, not a silent no-op.
@@ -55,7 +55,7 @@ def build_proxy_command(spec: ArmSpec, settings: Settings, port: int) -> list[st
             "(A0 direct launches no proxy)"
         )
 
-    cmd: list[str] = list(settings.proxy.headroom_cmd)
+    cmd: list[str] = list(settings.proxy.intellicontext_cmd)
     cmd += ["--port", str(port)]
 
     if spec.proxy_mode is ProxyMode.OFF:
@@ -73,7 +73,7 @@ def build_arm_env(spec: ArmSpec, settings: Settings, base_url: str) -> dict[str,
     """Build the provider-specific base-url env vars a harness must export. PURE — no I/O.
 
     ``base_url`` is the already-correctly-formed root for the arm (provider default, or the
-    proxy's ``http://127.0.0.1:<port>``). Per the headroom CLI usage contract:
+    proxy's ``http://127.0.0.1:<port>``). Per the intellicontext CLI usage contract:
 
     * Anthropic clients point ``ANTHROPIC_BASE_URL`` at the root (the SDK appends ``/v1/messages``),
       so the Anthropic base_url carries NO ``/v1`` suffix.
@@ -147,12 +147,12 @@ class ArmHandle:
         return self._savings_provider(task_id)
 
 
-class HeadroomArm:
+class IntelliContextArm:
     """Async context manager that provisions an :class:`ArmHandle` for one arm.
 
     Implements the :class:`agent_evals.protocols.Arm` protocol. For an A0 direct spec
     (``proxy_mode is None``) no subprocess is launched and the provider-default base_url from
-    settings is used. Otherwise a ``headroom proxy`` subprocess is spawned, probed at ``/readyz``,
+    settings is used. Otherwise a ``intellicontext proxy`` subprocess is spawned, probed at ``/readyz``,
     and torn down on exit.
     """
 

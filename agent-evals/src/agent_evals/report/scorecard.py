@@ -2,7 +2,7 @@
 
 Phase 0 has NO inferential statistics — paired bootstrap + TOST land in Phase 1. So we report
 raw per-arm resolved rates and savings medians plus a single NAIVE point delta
-(``B_HEADROOM`` resolved_rate minus ``A1_PASSTHROUGH`` resolved_rate) that is explicitly
+(``B_INTELLICONTEXT`` resolved_rate minus ``A1_PASSTHROUGH`` resolved_rate) that is explicitly
 labelled as having no confidence interval or equivalence verdict yet. We do not invent
 statistics here.
 
@@ -23,8 +23,8 @@ from ..models import ArmName, TaskResult, TaskSavings
 
 logger = get_logger("report.scorecard")
 
-# The headline accuracy claim is B_HEADROOM vs A1_PASSTHROUGH (see ArmName docstring).
-_HEADLINE_TREATMENT = ArmName.B_HEADROOM
+# The headline accuracy claim is B_INTELLICONTEXT vs A1_PASSTHROUGH (see ArmName docstring).
+_HEADLINE_TREATMENT = ArmName.B_INTELLICONTEXT
 _HEADLINE_BASELINE = ArmName.A1_PASSTHROUGH
 
 _STATS_NOTE = (
@@ -61,7 +61,7 @@ class Scorecard(BaseModel):
 
     experiment_id: str
     arms: list[ArmSummary] = Field(default_factory=list)
-    # B_HEADROOM resolved_rate - A1_PASSTHROUGH resolved_rate. None if either arm is absent.
+    # B_INTELLICONTEXT resolved_rate - A1_PASSTHROUGH resolved_rate. None if either arm is absent.
     accuracy_delta_b_vs_a1: float | None = None
     savings_note: str = _SAVINGS_NOTE
     stats_note: str = _STATS_NOTE
@@ -189,10 +189,10 @@ def render_scorecard(scorecard: Scorecard) -> str:
         )
 
     if scorecard.accuracy_delta_b_vs_a1 is None:
-        delta_text = "n/a (B_HEADROOM or A1_PASSTHROUGH arm missing)"
+        delta_text = "n/a (B_INTELLICONTEXT or A1_PASSTHROUGH arm missing)"
     else:
         delta_pp = scorecard.accuracy_delta_b_vs_a1 * 100.0
-        delta_text = f"{delta_pp:+.1f}pp (B_HEADROOM - A1_PASSTHROUGH resolved rate)"
+        delta_text = f"{delta_pp:+.1f}pp (B_INTELLICONTEXT - A1_PASSTHROUGH resolved rate)"
 
     console = Console(record=True, width=120)
     console.print(table)

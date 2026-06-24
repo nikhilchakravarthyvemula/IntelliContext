@@ -7,15 +7,15 @@ from pathlib import Path
 
 import pytest
 
-from headroom.providers.opencode.config import (
-    HEADROOM_OPENCODE_PLUGIN,
+from intellicontext.providers.opencode.config import (
+    INTELLICONTEXT_OPENCODE_PLUGIN,
     _inject_key_into_json,
     _parse_json_loose,
-    append_headroom_plugin,
+    append_intellicontext_plugin,
     inject_opencode_provider_config,
     opencode_config_paths,
     snapshot_opencode_config_if_unwrapped,
-    strip_opencode_headroom_blocks,
+    strip_opencode_intellicontext_blocks,
 )
 
 
@@ -37,7 +37,7 @@ def test_opencode_config_paths_default(tmp_path: Path, monkeypatch: pytest.Monke
     _set_test_home(monkeypatch, tmp_path)
     config_file, backup_file = opencode_config_paths()
     assert config_file == tmp_path / ".config" / "opencode" / "opencode.json"
-    assert backup_file == tmp_path / ".config" / "opencode" / "opencode.json.headroom-backup"
+    assert backup_file == tmp_path / ".config" / "opencode" / "opencode.json.intellicontext-backup"
 
 
 def test_opencode_config_paths_from_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -46,7 +46,7 @@ def test_opencode_config_paths_from_env(tmp_path: Path, monkeypatch: pytest.Monk
     monkeypatch.setenv("OPENCODE_CONFIG", str(custom_path))
     config_file, backup_file = opencode_config_paths()
     assert config_file == custom_path
-    assert backup_file == tmp_path / "custom" / "opencode.json.headroom-backup"
+    assert backup_file == tmp_path / "custom" / "opencode.json.intellicontext-backup"
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +57,7 @@ def test_opencode_config_paths_from_env(tmp_path: Path, monkeypatch: pytest.Monk
 def test_snapshot_creates_backup(tmp_path: Path) -> None:
     """snapshot creates a backup copy of the config file."""
     config_file = tmp_path / "opencode.json"
-    backup_file = tmp_path / "opencode.json.headroom-backup"
+    backup_file = tmp_path / "opencode.json.intellicontext-backup"
     config_file.write_text('{"model": "openai/gpt-4o"}')
     snapshot_opencode_config_if_unwrapped(config_file, backup_file)
     assert backup_file.exists()
@@ -67,7 +67,7 @@ def test_snapshot_creates_backup(tmp_path: Path) -> None:
 def test_snapshot_skips_if_backup_exists(tmp_path: Path) -> None:
     """snapshot is a no-op when the backup already exists."""
     config_file = tmp_path / "opencode.json"
-    backup_file = tmp_path / "opencode.json.headroom-backup"
+    backup_file = tmp_path / "opencode.json.intellicontext-backup"
     config_file.write_text('{"model": "a"}')
     backup_file.write_text('{"model": "b"}')
     snapshot_opencode_config_if_unwrapped(config_file, backup_file)
@@ -75,10 +75,10 @@ def test_snapshot_skips_if_backup_exists(tmp_path: Path) -> None:
 
 
 def test_snapshot_skips_if_markers_present(tmp_path: Path) -> None:
-    """snapshot skips if the config already contains Headroom markers."""
+    """snapshot skips if the config already contains IntelliContext markers."""
     config_file = tmp_path / "opencode.json"
-    backup_file = tmp_path / "opencode.json.headroom-backup"
-    config_file.write_text("// --- Headroom proxy provider ---\n{}")
+    backup_file = tmp_path / "opencode.json.intellicontext-backup"
+    config_file.write_text("// --- IntelliContext proxy provider ---\n{}")
     snapshot_opencode_config_if_unwrapped(config_file, backup_file)
     assert not backup_file.exists()
 
@@ -91,23 +91,23 @@ def test_snapshot_skips_if_markers_present(tmp_path: Path) -> None:
 def test_strip_blocks_removes_provider_and_mcp() -> None:
     """strip removes both provider and MCP blocks."""
     content = (
-        "// --- Headroom proxy provider ---\n"
+        "// --- IntelliContext proxy provider ---\n"
         '{"provider": {}}\n'
-        "// --- end Headroom proxy provider ---\n"
-        "// --- Headroom MCP server ---\n"
+        "// --- end IntelliContext proxy provider ---\n"
+        "// --- IntelliContext MCP server ---\n"
         '{"mcp": {}}\n'
-        "// --- end Headroom MCP server ---\n"
+        "// --- end IntelliContext MCP server ---\n"
         '{"model": "openai/gpt-4o"}'
     )
-    cleaned = strip_opencode_headroom_blocks(content)
-    assert "Headroom" not in cleaned
+    cleaned = strip_opencode_intellicontext_blocks(content)
+    assert "IntelliContext" not in cleaned
     assert '{"model": "openai/gpt-4o"}' in cleaned
 
 
 def test_strip_blocks_preserves_user_content() -> None:
     """strip leaves user content untouched when no blocks are present."""
     content = '{"model": "openai/gpt-4o", "provider": {"openai": {}}}'
-    cleaned = strip_opencode_headroom_blocks(content)
+    cleaned = strip_opencode_intellicontext_blocks(content)
     assert cleaned == content
 
 
@@ -137,16 +137,16 @@ def test_parse_json_loose_returns_empty_on_invalid() -> None:
 def test_inject_key_merges_dicts() -> None:
     """_inject_key_into_json merges nested dicts."""
     data = {"provider": {"openai": {}}}
-    data = _inject_key_into_json(data, "provider", {"headroom": {}})
+    data = _inject_key_into_json(data, "provider", {"intellicontext": {}})
     assert "openai" in data["provider"]
-    assert "headroom" in data["provider"]
+    assert "intellicontext" in data["provider"]
 
 
 def test_inject_key_overwrites_non_dict() -> None:
     """_inject_key_into_json overwrites when existing value is not a dict."""
     data = {"model": "gpt-4o"}
-    data = _inject_key_into_json(data, "model", "headroom/claude-sonnet-4-6")
-    assert data["model"] == "headroom/claude-sonnet-4-6"
+    data = _inject_key_into_json(data, "model", "intellicontext/claude-sonnet-4-6")
+    assert data["model"] == "intellicontext/claude-sonnet-4-6"
 
 
 # ---------------------------------------------------------------------------
@@ -163,8 +163,8 @@ def test_inject_provider_config_creates_file(
     config_file = tmp_path / ".config" / "opencode" / "opencode.json"
     assert config_file.exists()
     config = _parse_json_loose(config_file.read_text())
-    assert config["provider"]["headroom"]["npm"] == "@ai-sdk/openai-compatible"
-    assert "model" not in config  # headroom provider is a transparent pass-through
+    assert config["provider"]["intellicontext"]["npm"] == "@ai-sdk/openai-compatible"
+    assert "model" not in config  # intellicontext provider is a transparent pass-through
 
 
 def test_inject_provider_config_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -174,7 +174,7 @@ def test_inject_provider_config_idempotent(tmp_path: Path, monkeypatch: pytest.M
     inject_opencode_provider_config(port=9999)
     config_file = tmp_path / ".config" / "opencode" / "opencode.json"
     config = _parse_json_loose(config_file.read_text())
-    assert config["provider"]["headroom"]["options"]["baseURL"] == "http://127.0.0.1:9999/v1"
+    assert config["provider"]["intellicontext"]["options"]["baseURL"] == "http://127.0.0.1:9999/v1"
 
 
 # ---------------------------------------------------------------------------
@@ -209,12 +209,12 @@ def test_parse_json_loose_handles_comments_and_urls() -> None:
         "{\n"
         "  // proxy configuration\n"
         '  "baseURL": "http://127.0.0.1:8787/v1",\n'
-        '  "name": "Headroom // Proxy"\n'
+        '  "name": "IntelliContext // Proxy"\n'
         "}"
     )
     data = _parse_json_loose(text)
     assert data["baseURL"] == "http://127.0.0.1:8787/v1"
-    assert data["name"] == "Headroom // Proxy"
+    assert data["name"] == "IntelliContext // Proxy"
 
 
 def test_parse_json_loose_returns_empty_on_empty_string() -> None:
@@ -243,26 +243,26 @@ def test_parse_json_loose_returns_empty_on_unclosed_brace() -> None:
 
 
 def test_strip_blocks_handles_empty_string() -> None:
-    """strip_opencode_headroom_blocks returns empty string for empty input."""
-    assert strip_opencode_headroom_blocks("") == ""
+    """strip_opencode_intellicontext_blocks returns empty string for empty input."""
+    assert strip_opencode_intellicontext_blocks("") == ""
 
 
 def test_strip_blocks_handles_whitespace_only() -> None:
-    """strip_opencode_headroom_blocks returns empty string for whitespace input."""
-    assert strip_opencode_headroom_blocks("  \n  ") == ""
+    """strip_opencode_intellicontext_blocks returns empty string for whitespace input."""
+    assert strip_opencode_intellicontext_blocks("  \n  ") == ""
 
 
-def test_strip_blocks_preserves_non_headroom_jsonc() -> None:
-    """strip_opencode_headroom_blocks preserves JSONC comments not from Headroom."""
+def test_strip_blocks_preserves_non_intellicontext_jsonc() -> None:
+    """strip_opencode_intellicontext_blocks preserves JSONC comments not from IntelliContext."""
     content = '// user comment\n{"model": "gpt-4o"}\n// another user comment\n'
-    cleaned = strip_opencode_headroom_blocks(content)
+    cleaned = strip_opencode_intellicontext_blocks(content)
     assert "// user comment" in cleaned
     assert '{"model": "gpt-4o"}' in cleaned
 
 
 def test_strip_blocks_removes_only_one_of_two_identical_blocks() -> None:
-    """strip_opencode_headroom_blocks removes all provider blocks, not just the first."""
-    from headroom.providers.opencode.config import _PROVIDER_MARKER_END, _PROVIDER_MARKER_START
+    """strip_opencode_intellicontext_blocks removes all provider blocks, not just the first."""
+    from intellicontext.providers.opencode.config import _PROVIDER_MARKER_END, _PROVIDER_MARKER_START
 
     content = (
         _PROVIDER_MARKER_START
@@ -273,18 +273,18 @@ def test_strip_blocks_removes_only_one_of_two_identical_blocks() -> None:
         + "\nblock2\n"
         + _PROVIDER_MARKER_END
     )
-    cleaned = strip_opencode_headroom_blocks(content)
+    cleaned = strip_opencode_intellicontext_blocks(content)
     assert _PROVIDER_MARKER_START not in cleaned
     assert "block1" not in cleaned
     assert "block2" not in cleaned
 
 
 def test_strip_blocks_handles_only_mcp_markers() -> None:
-    """strip_opencode_headroom_blocks also strips MCP markers."""
-    from headroom.providers.opencode.config import _MCP_MARKER_END, _MCP_MARKER_START
+    """strip_opencode_intellicontext_blocks also strips MCP markers."""
+    from intellicontext.providers.opencode.config import _MCP_MARKER_END, _MCP_MARKER_START
 
     content = _MCP_MARKER_START + "\nmcp data\n" + _MCP_MARKER_END
-    cleaned = strip_opencode_headroom_blocks(content)
+    cleaned = strip_opencode_intellicontext_blocks(content)
     assert _MCP_MARKER_START not in cleaned
 
 
@@ -296,7 +296,7 @@ def test_strip_blocks_handles_only_mcp_markers() -> None:
 def test_inject_provider_config_merges_with_existing_mcp(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """inject_opencode_provider_config merges headroom MCP with existing MCP servers."""
+    """inject_opencode_provider_config merges intellicontext MCP with existing MCP servers."""
     _set_test_home(monkeypatch, tmp_path)
     config_file = tmp_path / ".config" / "opencode" / "opencode.json"
     config_file.parent.mkdir(parents=True, exist_ok=True)
@@ -308,7 +308,7 @@ def test_inject_provider_config_merges_with_existing_mcp(
 
     config = json.loads(config_file.read_text())
     assert "existing-server" in config["mcp"]
-    assert "headroom" in config["mcp"]
+    assert "intellicontext" in config["mcp"]
 
 
 def test_inject_provider_config_idempotent_with_complex_config(
@@ -333,9 +333,9 @@ def test_inject_provider_config_idempotent_with_complex_config(
 
     config = json.loads(config_file.read_text())
     assert "openai" in config["provider"]
-    assert "headroom" in config["provider"]
+    assert "intellicontext" in config["provider"]
     assert "myserver" in config["mcp"]
-    assert "headroom" in config["mcp"]
+    assert "intellicontext" in config["mcp"]
 
 
 def test_inject_provider_config_preserves_unrelated_top_level_keys(
@@ -360,25 +360,25 @@ def test_inject_provider_config_preserves_unrelated_top_level_keys(
     config = json.loads(config_file.read_text())
     assert config["plugin"] == ["some-plugin"]
     assert config["permission"] == {"bash": {"*": "ask"}}
-    assert "headroom" in config.get("provider", {})
+    assert "intellicontext" in config.get("provider", {})
 
 
-def test_append_headroom_plugin_adds_plugin_once() -> None:
+def test_append_intellicontext_plugin_adds_plugin_once() -> None:
     config: dict[str, object] = {"plugin": ["some-plugin"]}
 
-    assert append_headroom_plugin(config) is True
-    assert append_headroom_plugin(config) is False
+    assert append_intellicontext_plugin(config) is True
+    assert append_intellicontext_plugin(config) is False
 
-    assert config["plugin"] == ["some-plugin", HEADROOM_OPENCODE_PLUGIN]
+    assert config["plugin"] == ["some-plugin", INTELLICONTEXT_OPENCODE_PLUGIN]
 
 
-def test_append_headroom_plugin_preserves_configured_tuple_entry() -> None:
+def test_append_intellicontext_plugin_preserves_configured_tuple_entry() -> None:
     config: dict[str, object] = {
-        "plugin": [[HEADROOM_OPENCODE_PLUGIN, {"proxyUrl": "http://127.0.0.1:8787"}]]
+        "plugin": [[INTELLICONTEXT_OPENCODE_PLUGIN, {"proxyUrl": "http://127.0.0.1:8787"}]]
     }
 
-    assert append_headroom_plugin(config) is False
-    assert config["plugin"] == [[HEADROOM_OPENCODE_PLUGIN, {"proxyUrl": "http://127.0.0.1:8787"}]]
+    assert append_intellicontext_plugin(config) is False
+    assert config["plugin"] == [[INTELLICONTEXT_OPENCODE_PLUGIN, {"proxyUrl": "http://127.0.0.1:8787"}]]
 
 
 def test_inject_provider_config_no_crash_on_unwriteable_dir(
@@ -403,19 +403,19 @@ def test_inject_provider_config_no_crash_on_unwriteable_dir(
 
 
 def test_build_opencode_config_content_without_mcp() -> None:
-    from headroom.providers.opencode.runtime import build_opencode_config_content
+    from intellicontext.providers.opencode.runtime import build_opencode_config_content
 
     config = build_opencode_config_content(port=8787, include_mcp=False)
     assert "provider" in config
     assert "mcp" not in config
     assert "model" not in config
-    assert config["plugin"] == [["headroom-opencode", {"proxyUrl": "http://127.0.0.1:8787/v1"}]]
+    assert config["plugin"] == [["intellicontext-opencode", {"proxyUrl": "http://127.0.0.1:8787/v1"}]]
 
 
 def test_build_launch_env_with_project(monkeypatch: pytest.MonkeyPatch) -> None:
-    from headroom.providers.opencode.runtime import build_launch_env
+    from intellicontext.providers.opencode.runtime import build_launch_env
 
-    monkeypatch.delenv("HEADROOM_PROJECT", raising=False)
+    monkeypatch.delenv("INTELLICONTEXT_PROJECT", raising=False)
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
     monkeypatch.delenv("ANTHROPIC_BASE_URL", raising=False)
 
@@ -424,14 +424,14 @@ def test_build_launch_env_with_project(monkeypatch: pytest.MonkeyPatch) -> None:
         project="test-proj",
         include_mcp=False,
     )
-    assert env["HEADROOM_PROJECT"] == "test-proj"
-    assert "headroom-opencode" in env["OPENCODE_CONFIG_CONTENT"]
+    assert env["INTELLICONTEXT_PROJECT"] == "test-proj"
+    assert "intellicontext-opencode" in env["OPENCODE_CONFIG_CONTENT"]
     assert "OPENAI_BASE_URL" not in env
     assert "ANTHROPIC_BASE_URL" not in env
 
 
 def test_build_launch_env_with_custom_environ() -> None:
-    from headroom.providers.opencode.runtime import build_launch_env
+    from intellicontext.providers.opencode.runtime import build_launch_env
 
     custom = {
         "EXISTING_VAR": "keep-me",
@@ -449,7 +449,7 @@ def test_build_launch_env_with_custom_environ() -> None:
 
 
 def test_proxy_base_url() -> None:
-    from headroom.providers.opencode.runtime import proxy_base_url
+    from intellicontext.providers.opencode.runtime import proxy_base_url
 
     assert proxy_base_url(9000) == "http://127.0.0.1:9000/v1"
 
@@ -463,9 +463,9 @@ def test_inject_provider_config_strips_existing_markers(
 
     inject_opencode_provider_config(port=9000)
     first = config_file.read_text()
-    assert "headroom" in first
+    assert "intellicontext" in first
 
     inject_opencode_provider_config(port=9001)
     second = config_file.read_text()
-    assert "headroom" in second
-    assert second.count("headroom") == first.count("headroom")
+    assert "intellicontext" in second
+    assert second.count("intellicontext") == first.count("intellicontext")

@@ -15,7 +15,7 @@ def test_defaults() -> None:
     assert s.stats.margin_lossy_pp == pytest.approx(2.0)
     assert s.stats.margin_ccr_pp == pytest.approx(0.0)
     assert s.proxy.port_range_start < s.proxy.port_range_end
-    assert s.proxy.headroom_cmd == ["headroom", "proxy"]
+    assert s.proxy.intellicontext_cmd == ["intellicontext", "proxy"]
 
 
 def test_env_override_flat(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add `deepseek-v4-flash` and `deepseek-v4-pro` pricing to Headroom so cost estimation works when routing through `--anthropic-api-url https://api.deepseek.com/anthropic`.
+**Goal:** Add `deepseek-v4-flash` and `deepseek-v4-pro` pricing to IntelliContext so cost estimation works when routing through `--anthropic-api-url https://api.deepseek.com/anthropic`.
 
 **Architecture:** Four independent layers — (1) a new pricing data module following the `anthropic_prices.py` pattern, (2) runtime injection into `litellm.model_cost` so the primary cost-per-token path resolves DeepSeek V4, (3) a fallback in the Anthropic provider's `_get_pricing()` when LiteLLM is unavailable, and (4) vendored JSON entries for Rust-side context window lookups.
 
@@ -14,20 +14,20 @@
 - LiteLLM injection must not overwrite upstream entries if litellm already has DeepSeek V4
 - Provider field must be `"deepseek"` for all DeepSeek models
 - Follow exact patterns from `anthropic_prices.py` / `openai_prices.py` / `test_anthropic.py`
-- Vendored JSON entries at `crates/headroom-proxy/data/model_prices_and_context_window.json`
+- Vendored JSON entries at `crates/intellicontext-proxy/data/model_prices_and_context_window.json`
 
 ---
 
 ### Task 1: DeepSeek Pricing Data Module
 
 **Files:**
-- Create: `headroom/pricing/deepseek_prices.py`
-- Modify: `headroom/pricing/__init__.py`
+- Create: `intellicontext/pricing/deepseek_prices.py`
+- Modify: `intellicontext/pricing/__init__.py`
 - Test: `tests/test_providers/test_deepseek.py` (first test class)
 
 **Interfaces:**
-- Consumes: `ModelPricing`, `PricingRegistry` from `headroom.pricing.registry`
-- Produces: `DEEPSEEK_PRICES: dict[str, ModelPricing]`, `get_deepseek_registry() -> PricingRegistry`, exported via `headroom.pricing`
+- Consumes: `ModelPricing`, `PricingRegistry` from `intellicontext.pricing.registry`
+- Produces: `DEEPSEEK_PRICES: dict[str, ModelPricing]`, `get_deepseek_registry() -> PricingRegistry`, exported via `intellicontext.pricing`
 
 - [ ] **Step 1: Write the failing tests for the pricing data module**
 
@@ -36,11 +36,11 @@ Create `tests/test_providers/test_deepseek.py`:
 ```python
 """Tests for DeepSeek model pricing and cost estimation."""
 
-from headroom.pricing.deepseek_prices import (
+from intellicontext.pricing.deepseek_prices import (
     DEEPSEEK_PRICES,
     get_deepseek_registry,
 )
-from headroom.pricing.registry import PricingRegistry
+from intellicontext.pricing.registry import PricingRegistry
 
 
 class TestDeepSeekPricingModule:
@@ -101,14 +101,14 @@ class TestDeepSeekPricingModule:
 - [ ] **Step 2: Run tests to verify they fail**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekPricingModule -v
+cd D:/intellicontext && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekPricingModule -v
 ```
 
 Expected: ModuleNotFoundError or ImportError — `deepseek_prices` doesn't exist yet.
 
 - [ ] **Step 3: Create the pricing data module**
 
-Create `headroom/pricing/deepseek_prices.py`:
+Create `intellicontext/pricing/deepseek_prices.py`:
 
 ```python
 """DeepSeek model pricing information."""
@@ -161,7 +161,7 @@ def get_deepseek_registry() -> PricingRegistry:
 
 - [ ] **Step 4: Wire into `__init__.py`**
 
-Edit `headroom/pricing/__init__.py` — add these imports after the existing OpenAI imports:
+Edit `intellicontext/pricing/__init__.py` — add these imports after the existing OpenAI imports:
 
 ```python
 from .deepseek_prices import (
@@ -185,7 +185,7 @@ And add to `__all__`:
 - [ ] **Step 5: Run tests to verify they pass**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekPricingModule -v
+cd D:/intellicontext && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekPricingModule -v
 ```
 
 Expected: 7 passed
@@ -193,7 +193,7 @@ Expected: 7 passed
 - [ ] **Step 6: Commit**
 
 ```bash
-git add headroom/pricing/deepseek_prices.py headroom/pricing/__init__.py tests/test_providers/test_deepseek.py
+git add intellicontext/pricing/deepseek_prices.py intellicontext/pricing/__init__.py tests/test_providers/test_deepseek.py
 git commit -m "feat(pricing): add DeepSeek V4 pricing data module
 
 Add deepseek-v4-flash and deepseek-v4-pro ModelPricing entries and
@@ -208,7 +208,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ### Task 2: LiteLLM Runtime Injection
 
 **Files:**
-- Modify: `headroom/pricing/litellm_pricing.py` (add injection after `LITELLM_AVAILABLE` block)
+- Modify: `intellicontext/pricing/litellm_pricing.py` (add injection after `LITELLM_AVAILABLE` block)
 - Test: `tests/test_providers/test_deepseek.py` (add `TestDeepSeekLiteLLMInjection` class)
 
 **Interfaces:**
@@ -228,21 +228,21 @@ class TestDeepSeekLiteLLMInjection:
     """Tests for DeepSeek V4 pricing injection into litellm."""
 
     def test_deepseek_v4_models_in_litellm_model_cost(self):
-        from headroom.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
+        from intellicontext.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
         if not LITELLM_AVAILABLE:
             pytest.skip("litellm not available")
         assert "deepseek-v4-flash" in litellm.model_cost
         assert "deepseek-v4-pro" in litellm.model_cost
 
     def test_deepseek_v4_prefixed_models_in_litellm_model_cost(self):
-        from headroom.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
+        from intellicontext.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
         if not LITELLM_AVAILABLE:
             pytest.skip("litellm not available")
         assert "deepseek/deepseek-v4-flash" in litellm.model_cost
         assert "deepseek/deepseek-v4-pro" in litellm.model_cost
 
     def test_deepseek_v4_flash_litellm_pricing(self):
-        from headroom.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
+        from intellicontext.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
         if not LITELLM_AVAILABLE:
             pytest.skip("litellm not available")
         flash = litellm.model_cost["deepseek-v4-flash"]
@@ -252,7 +252,7 @@ class TestDeepSeekLiteLLMInjection:
         assert flash["litellm_provider"] == "deepseek"
 
     def test_deepseek_v4_pro_litellm_pricing(self):
-        from headroom.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
+        from intellicontext.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
         if not LITELLM_AVAILABLE:
             pytest.skip("litellm not available")
         pro = litellm.model_cost["deepseek-v4-pro"]
@@ -262,7 +262,7 @@ class TestDeepSeekLiteLLMInjection:
         assert pro["litellm_provider"] == "deepseek"
 
     def test_cost_per_token_resolves_deepseek_v4_flash(self):
-        from headroom.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
+        from intellicontext.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
         if not LITELLM_AVAILABLE:
             pytest.skip("litellm not available")
         input_cost, output_cost = litellm.cost_per_token(
@@ -275,14 +275,14 @@ class TestDeepSeekLiteLLMInjection:
 
     def test_injection_does_not_overwrite_existing_upstream_entries(self):
         """If litellm upstream already has these, our injection is a no-op."""
-        from headroom.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
+        from intellicontext.pricing.litellm_pricing import litellm, LITELLM_AVAILABLE
         if not LITELLM_AVAILABLE:
             pytest.skip("litellm not available")
         # Force-inject with wrong value, then verify the injection guard
         litellm.model_cost["deepseek-v4-flash"] = {"input_cost_per_token": 999}
         # Reimport to trigger _inject_deepseek_pricing — but it should NOT overwrite
         import importlib
-        import headroom.pricing.litellm_pricing as lp
+        import intellicontext.pricing.litellm_pricing as lp
         importlib.reload(lp)
         assert litellm.model_cost["deepseek-v4-flash"]["input_cost_per_token"] == 999
         # Reset to correct value
@@ -299,14 +299,14 @@ class TestDeepSeekLiteLLMInjection:
 - [ ] **Step 2: Run the injection tests to verify they fail**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekLiteLLMInjection -v
+cd D:/intellicontext && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekLiteLLMInjection -v
 ```
 
 Expected: Tests fail because `litellm.model_cost` doesn't have DeepSeek V4 entries yet.
 
 - [ ] **Step 3: Add the runtime injection to `litellm_pricing.py`**
 
-At the end of `headroom/pricing/litellm_pricing.py`, before the `_resolved_model_cache` and function definitions, add:
+At the end of `intellicontext/pricing/litellm_pricing.py`, before the `_resolved_model_cache` and function definitions, add:
 
 ```python
 # ============================================================
@@ -361,7 +361,7 @@ _inject_deepseek_pricing()
 - [ ] **Step 4: Run tests to verify they pass**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekLiteLLMInjection -v
+cd D:/intellicontext && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekLiteLLMInjection -v
 ```
 
 Expected: All 6 tests pass (or some skip if litellm is unavailable — that's acceptable).
@@ -369,7 +369,7 @@ Expected: All 6 tests pass (or some skip if litellm is unavailable — that's ac
 - [ ] **Step 5: Commit**
 
 ```bash
-git add headroom/pricing/litellm_pricing.py tests/test_providers/test_deepseek.py
+git add intellicontext/pricing/litellm_pricing.py tests/test_providers/test_deepseek.py
 git commit -m "feat(pricing): inject DeepSeek V4 pricing into litellm model_cost
 
 Add runtime injection so litellm.cost_per_token() resolves
@@ -384,7 +384,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ### Task 3: Anthropic Provider DeepSeek Fallback
 
 **Files:**
-- Modify: `headroom/providers/anthropic.py` (add `_get_deepseek_pricing()` helper and call in `_get_pricing()`)
+- Modify: `intellicontext/providers/anthropic.py` (add `_get_deepseek_pricing()` helper and call in `_get_pricing()`)
 - Test: `tests/test_providers/test_deepseek.py` (add `TestDeepSeekAnthropicProviderFallback` class)
 
 **Interfaces:**
@@ -400,7 +400,7 @@ class TestDeepSeekAnthropicProviderFallback:
     """Tests that Anthropic provider's _get_pricing handles DeepSeek models."""
 
     def test_deepseek_v4_flash_fallback(self):
-        from headroom.providers.anthropic import AnthropicProvider
+        from intellicontext.providers.anthropic import AnthropicProvider
         provider = AnthropicProvider()
         pricing = provider._get_pricing("deepseek-v4-flash")
         assert pricing is not None
@@ -409,7 +409,7 @@ class TestDeepSeekAnthropicProviderFallback:
         assert pricing["cached_input"] == 0.0028
 
     def test_deepseek_v4_pro_fallback(self):
-        from headroom.providers.anthropic import AnthropicProvider
+        from intellicontext.providers.anthropic import AnthropicProvider
         provider = AnthropicProvider()
         pricing = provider._get_pricing("deepseek-v4-pro")
         assert pricing is not None
@@ -418,20 +418,20 @@ class TestDeepSeekAnthropicProviderFallback:
         assert pricing["cached_input"] == 0.003625
 
     def test_deepseek_unknown_model_returns_none(self):
-        from headroom.providers.anthropic import AnthropicProvider
+        from intellicontext.providers.anthropic import AnthropicProvider
         provider = AnthropicProvider()
         pricing = provider._get_pricing("deepseek-unknown-model")
         assert pricing is None
 
     def test_deepseek_partial_match_v4_flash_alias(self):
-        from headroom.providers.anthropic import AnthropicProvider
+        from intellicontext.providers.anthropic import AnthropicProvider
         provider = AnthropicProvider()
         # Should match via partial match (flash in v4-flash)
         pricing = provider._get_pricing("deepseek-v4-flash-v1")
         assert pricing is not None
 
     def test_estimate_cost_deepseek_v4_flash(self):
-        from headroom.providers.anthropic import AnthropicProvider
+        from intellicontext.providers.anthropic import AnthropicProvider
         provider = AnthropicProvider()
         cost = provider.estimate_cost(
             input_tokens=1_000_000,
@@ -442,7 +442,7 @@ class TestDeepSeekAnthropicProviderFallback:
         assert cost == 0.14
 
     def test_estimate_cost_deepseek_v4_flash_with_cache(self):
-        from headroom.providers.anthropic import AnthropicProvider
+        from intellicontext.providers.anthropic import AnthropicProvider
         provider = AnthropicProvider()
         cost = provider.estimate_cost(
             input_tokens=1_000_000,
@@ -457,14 +457,14 @@ class TestDeepSeekAnthropicProviderFallback:
 - [ ] **Step 2: Run fallback tests to verify they fail**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekAnthropicProviderFallback -v
+cd D:/intellicontext && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekAnthropicProviderFallback -v
 ```
 
 Expected: Fail because `_get_pricing()` returns `None` for `deepseek-*` models.
 
 - [ ] **Step 3: Add DeepSeek fallback to Anthropic provider**
 
-In `headroom/providers/anthropic.py`, add a new helper function after the `_UNKNOWN_CLAUDE_DEFAULT` dict (around line 151) and modify `_get_pricing()`:
+In `intellicontext/providers/anthropic.py`, add a new helper function after the `_UNKNOWN_CLAUDE_DEFAULT` dict (around line 151) and modify `_get_pricing()`:
 
 Add the helper (after `_UNKNOWN_CLAUDE_DEFAULT` at line 151):
 
@@ -516,7 +516,7 @@ Modify `_get_pricing()` in the `AnthropicProvider` class. Add after the Claude d
 - [ ] **Step 4: Run tests to verify they pass**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekAnthropicProviderFallback -v
+cd D:/intellicontext && python -m pytest tests/test_providers/test_deepseek.py::TestDeepSeekAnthropicProviderFallback -v
 ```
 
 Expected: All 6 tests pass.
@@ -524,7 +524,7 @@ Expected: All 6 tests pass.
 - [ ] **Step 5: Run full test suite for pricing-related tests**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_providers/test_anthropic.py tests/test_providers/test_deepseek.py tests/test_pricing.py tests/test_pricing_litellm.py tests/test_litellm_optional.py -v
+cd D:/intellicontext && python -m pytest tests/test_providers/test_anthropic.py tests/test_providers/test_deepseek.py tests/test_pricing.py tests/test_pricing_litellm.py tests/test_litellm_optional.py -v
 ```
 
 Expected: All existing tests still pass, plus new tests pass.
@@ -532,7 +532,7 @@ Expected: All existing tests still pass, plus new tests pass.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add headroom/providers/anthropic.py tests/test_providers/test_deepseek.py
+git add intellicontext/providers/anthropic.py tests/test_providers/test_deepseek.py
 git commit -m "feat(providers): add DeepSeek pricing fallback to Anthropic provider
 
 When routing through --anthropic-api-url with a DeepSeek endpoint,
@@ -547,7 +547,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 ### Task 4: Vendored Rust JSON Entries
 
 **Files:**
-- Modify: `crates/headroom-proxy/data/model_prices_and_context_window.json`
+- Modify: `crates/intellicontext-proxy/data/model_prices_and_context_window.json`
 
 **Interfaces:**
 - Consumes: The existing DeepSeek JSON entry structure around line 12516
@@ -555,7 +555,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 
 - [ ] **Step 1: Add DeepSeek V4 entries to the vendored JSON**
 
-Open `crates/headroom-proxy/data/model_prices_and_context_window.json` and insert the following after the `"deepseek/deepseek-v3.2"` entry (after line 12516):
+Open `crates/intellicontext-proxy/data/model_prices_and_context_window.json` and insert the following after the `"deepseek/deepseek-v3.2"` entry (after line 12516):
 
 ```json
     "deepseek-v4-flash": {
@@ -630,7 +630,7 @@ Note: The prefixed variants use `input_cost_per_token_cache_hit` (LiteLLM modern
 - [ ] **Step 2: Validate the JSON is still well-formed**
 
 ```bash
-cd D:/headroom && python -m json.tool crates/headroom-proxy/data/model_prices_and_context_window.json > /dev/null && echo "Valid JSON"
+cd D:/intellicontext && python -m json.tool crates/intellicontext-proxy/data/model_prices_and_context_window.json > /dev/null && echo "Valid JSON"
 ```
 
 Expected: "Valid JSON"
@@ -638,7 +638,7 @@ Expected: "Valid JSON"
 - [ ] **Step 3: Run full test suite to confirm no regressions**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_pricing.py tests/test_pricing_litellm.py tests/test_providers/test_deepseek.py -v
+cd D:/intellicontext && python -m pytest tests/test_pricing.py tests/test_pricing_litellm.py tests/test_providers/test_deepseek.py -v
 ```
 
 Expected: All tests pass.
@@ -646,7 +646,7 @@ Expected: All tests pass.
 - [ ] **Step 4: Commit**
 
 ```bash
-git add crates/headroom-proxy/data/model_prices_and_context_window.json
+git add crates/intellicontext-proxy/data/model_prices_and_context_window.json
 git commit -m "feat(proxy): add DeepSeek V4 context window entries to vendored JSON
 
 Add bare and provider-prefixed JSON entries for deepseek-v4-flash
@@ -662,7 +662,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>"
 - [ ] **Step 1: Run all pricing-related tests**
 
 ```bash
-cd D:/headroom && python -m pytest tests/test_pricing.py tests/test_pricing_litellm.py tests/test_litellm_optional.py tests/test_providers/test_anthropic.py tests/test_providers/test_openai.py tests/test_providers/test_deepseek.py tests/test_providers/test_universal.py tests/test_cost_tracker_counterfactual.py tests/test_proxy_savings_history.py tests/test_provider_model_fallback.py -v
+cd D:/intellicontext && python -m pytest tests/test_pricing.py tests/test_pricing_litellm.py tests/test_litellm_optional.py tests/test_providers/test_anthropic.py tests/test_providers/test_openai.py tests/test_providers/test_deepseek.py tests/test_providers/test_universal.py tests/test_cost_tracker_counterfactual.py tests/test_proxy_savings_history.py tests/test_provider_model_fallback.py -v
 ```
 
 Expected: All tests pass. Note any skips (some may require litellm installed).
@@ -670,9 +670,9 @@ Expected: All tests pass. Note any skips (some may require litellm installed).
 - [ ] **Step 2: Verify imports work cleanly**
 
 ```bash
-cd D:/headroom && python -c "from headroom.pricing import DEEPSEEK_PRICES, get_deepseek_registry; print('Direct import OK:', list(DEEPSEEK_PRICES.keys()))"
-cd D:/headroom && python -c "from headroom.pricing.litellm_pricing import get_model_pricing; p = get_model_pricing('deepseek-v4-flash'); print('LiteLLM pricing OK:', p.input_cost_per_1m if p else 'None')"
-cd D:/headroom && python -c "from headroom.providers.anthropic import AnthropicProvider; p = AnthropicProvider(); print('Anthropic fallback OK:', p._get_pricing('deepseek-v4-flash'))"
+cd D:/intellicontext && python -c "from intellicontext.pricing import DEEPSEEK_PRICES, get_deepseek_registry; print('Direct import OK:', list(DEEPSEEK_PRICES.keys()))"
+cd D:/intellicontext && python -c "from intellicontext.pricing.litellm_pricing import get_model_pricing; p = get_model_pricing('deepseek-v4-flash'); print('LiteLLM pricing OK:', p.input_cost_per_1m if p else 'None')"
+cd D:/intellicontext && python -c "from intellicontext.providers.anthropic import AnthropicProvider; p = AnthropicProvider(); print('Anthropic fallback OK:', p._get_pricing('deepseek-v4-flash'))"
 ```
 
 Expected: All three commands print correct pricing values without errors.
@@ -680,8 +680,8 @@ Expected: All three commands print correct pricing values without errors.
 - [ ] **Step 3: Verify the full proxy cost tracker end-to-end**
 
 ```bash
-cd D:/headroom && python -c "
-from headroom.proxy.cost import CostTracker
+cd D:/intellicontext && python -c "
+from intellicontext.proxy.cost import CostTracker
 t = CostTracker()
 cost = t.estimate_cost('deepseek-v4-flash', input_tokens=1000000, output_tokens=1000000)
 print(f'CostTracker estimate: \${cost:.4f}' if cost else 'CostTracker returned None')

@@ -4,13 +4,13 @@ import time
 
 import pytest
 
-from headroom.cache import (
+from intellicontext.cache import (
     AnthropicCacheOptimizer,
     OptimizationContext,
     SemanticCache,
     SemanticCacheLayer,
 )
-from headroom.cache.semantic import SemanticCacheConfig
+from intellicontext.cache.semantic import SemanticCacheConfig
 
 
 class TestSemanticCacheConfig:

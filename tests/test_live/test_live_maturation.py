@@ -23,8 +23,8 @@ import os
 import httpx
 import pytest
 
-from headroom.config import ReadMaturationConfig
-from headroom.transforms.read_maturation import (
+from intellicontext.config import ReadMaturationConfig
+from intellicontext.transforms.read_maturation import (
     ReadMaturationManager,
     relocate_cache_breakpoint,
 )

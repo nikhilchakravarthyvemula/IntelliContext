@@ -4,10 +4,10 @@ import http2 from "node:http2";
 import https from "node:https";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { installHeadroomTransport, uninstallHeadroomTransport } from "./transport.js";
+import { installIntelliContextTransport, uninstallIntelliContextTransport } from "./transport.js";
 
 afterEach(() => {
-  uninstallHeadroomTransport();
+  uninstallIntelliContextTransport();
   vi.restoreAllMocks();
 });
 
@@ -52,13 +52,13 @@ function proxyServer(): Promise<{ url: string; seen: SeenRequest[]; close: () =>
   });
 }
 
-describe("Headroom OpenCode transport", () => {
+describe("IntelliContext OpenCode transport", () => {
   it("routes external fetch calls through the proxy without pre-registering providers", async () => {
     const originalFetch = globalThis.fetch;
     const fetchMock = vi.fn(async (..._args: FetchCall) => new Response("ok"));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-    installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
+    installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
 
     await fetch("https://api.deepseek.com/v1/chat/completions?x=1", {
       method: "POST",
@@ -71,23 +71,23 @@ describe("Headroom OpenCode transport", () => {
       new URL("http://127.0.0.1:8787/v1/chat/completions?x=1"),
       expect.objectContaining({ method: "POST" }),
     );
-    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get("x-headroom-base-url")).toBe(
+    expect(new Headers(fetchMock.mock.calls[0][1]?.headers).get("x-intellicontext-base-url")).toBe(
       "https://api.deepseek.com",
     );
     expect(fetchMock.mock.calls[1][0]).toEqual(new URL("http://127.0.0.1:8787/base/v1/messages"));
-    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get("x-headroom-base-url")).toBe(
+    expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get("x-intellicontext-base-url")).toBe(
       "https://new-provider.example",
     );
 
     globalThis.fetch = originalFetch;
   });
 
-  it("bypasses local, OpenCode, and Headroom proxy fetch URLs", async () => {
+  it("bypasses local, OpenCode, and IntelliContext proxy fetch URLs", async () => {
     const originalFetch = globalThis.fetch;
     const fetchMock = vi.fn(async (..._args: FetchCall) => new Response("ok"));
     globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-    installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
+    installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
 
     await fetch("http://127.0.0.1:8787/v1/retrieve");
     await fetch("http://localhost:4096/config");
@@ -100,7 +100,7 @@ describe("Headroom OpenCode transport", () => {
 
   it("routes external https.request calls through the proxy", async () => {
     const proxy = await proxyServer();
-    installHeadroomTransport({ proxyUrl: proxy.url });
+    installIntelliContextTransport({ proxyUrl: proxy.url });
 
     await new Promise<void>((resolve, reject) => {
       const req = https.request(
@@ -117,7 +117,7 @@ describe("Headroom OpenCode transport", () => {
 
     expect(proxy.seen).toHaveLength(1);
     expect(proxy.seen[0]).toMatchObject({ method: "POST", url: "/v1/messages?beta=1" });
-    expect(proxy.seen[0].headers["x-headroom-base-url"]).toBe("https://api.anthropic.com");
+    expect(proxy.seen[0].headers["x-intellicontext-base-url"]).toBe("https://api.anthropic.com");
     expect(proxy.seen[0].headers.host).toMatch(/^127\.0\.0\.1:/);
     expect(proxy.seen[0].body).toBe("{\"model\":\"claude\"}");
 
@@ -125,29 +125,29 @@ describe("Headroom OpenCode transport", () => {
   });
 
   it("blocks external http2 connections instead of leaking them", () => {
-    installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
+    installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
 
     expect(() => http2.connect("https://api.openai.com")).toThrow(
       /blocked direct HTTP\/2 connection to https:\/\/api\.openai\.com/,
     );
   });
 
-  it("preloads the Headroom shim into child Node processes", () => {
+  it("preloads the IntelliContext shim into child Node processes", () => {
     const originalNodeOptions = process.env.NODE_OPTIONS;
-    const originalProxyUrl = process.env.HEADROOM_OPENCODE_TRANSPORT_PROXY_URL;
+    const originalProxyUrl = process.env.INTELLICONTEXT_OPENCODE_TRANSPORT_PROXY_URL;
 
     try {
       process.env.NODE_OPTIONS = "--trace-warnings";
-      delete process.env.HEADROOM_OPENCODE_TRANSPORT_PROXY_URL;
+      delete process.env.INTELLICONTEXT_OPENCODE_TRANSPORT_PROXY_URL;
 
-      installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
+      installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
 
-      expect(process.env.HEADROOM_OPENCODE_TRANSPORT_PROXY_URL).toBe("http://127.0.0.1:8787/v1");
+      expect(process.env.INTELLICONTEXT_OPENCODE_TRANSPORT_PROXY_URL).toBe("http://127.0.0.1:8787/v1");
       expect(process.env.NODE_OPTIONS).toContain("--trace-warnings");
       expect(process.env.NODE_OPTIONS).toContain("--import=file:");
       expect(process.env.NODE_OPTIONS).toContain("/hook-shim/handler.js");
 
-      installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
+      installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
       expect(process.env.NODE_OPTIONS?.match(/hook-shim\/handler\.js/g)).toHaveLength(1);
     } finally {
       if (originalNodeOptions === undefined) {
@@ -156,15 +156,15 @@ describe("Headroom OpenCode transport", () => {
         process.env.NODE_OPTIONS = originalNodeOptions;
       }
       if (originalProxyUrl === undefined) {
-        delete process.env.HEADROOM_OPENCODE_TRANSPORT_PROXY_URL;
+        delete process.env.INTELLICONTEXT_OPENCODE_TRANSPORT_PROXY_URL;
       } else {
-        process.env.HEADROOM_OPENCODE_TRANSPORT_PROXY_URL = originalProxyUrl;
+        process.env.INTELLICONTEXT_OPENCODE_TRANSPORT_PROXY_URL = originalProxyUrl;
       }
-      uninstallHeadroomTransport();
+      uninstallIntelliContextTransport();
     }
   });
 
-  it("injects the Headroom shim into child processes with custom env", () => {
+  it("injects the IntelliContext shim into child processes with custom env", () => {
     const originalSpawn = childProcess.spawn;
     const spawnMock = vi.fn(() => ({
       on: vi.fn(),
@@ -177,17 +177,17 @@ describe("Headroom OpenCode transport", () => {
     childProcess.spawn = spawnMock as unknown as typeof childProcess.spawn;
 
     try {
-      installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
+      installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
       childProcess.spawn("node", ["agent.js"], { env: { PATH: "/bin", NODE_OPTIONS: "--trace-warnings" } });
 
       const options = (spawnMock.mock.calls[0] as unknown[])[2] as { env: NodeJS.ProcessEnv };
       expect(options.env.PATH).toBe("/bin");
-      expect(options.env.HEADROOM_OPENCODE_TRANSPORT_PROXY_URL).toBe("http://127.0.0.1:8787/v1");
+      expect(options.env.INTELLICONTEXT_OPENCODE_TRANSPORT_PROXY_URL).toBe("http://127.0.0.1:8787/v1");
       expect(options.env.NODE_OPTIONS).toContain("--trace-warnings");
       expect(options.env.NODE_OPTIONS).toContain("--import=file:");
       expect(options.env.NODE_OPTIONS).toContain("/hook-shim/handler.js");
     } finally {
-      uninstallHeadroomTransport();
+      uninstallIntelliContextTransport();
       childProcess.spawn = originalSpawn;
     }
   });
@@ -196,8 +196,8 @@ describe("Headroom OpenCode transport", () => {
     const originalFetch = globalThis.fetch;
     const originalHttpRequest = http.request;
     const originalHttpsRequest = https.request;
-    const firstDispose = installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
-    const secondDispose = installHeadroomTransport({ proxyUrl: "http://127.0.0.1:8788/v1" });
+    const firstDispose = installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8787/v1" });
+    const secondDispose = installIntelliContextTransport({ proxyUrl: "http://127.0.0.1:8788/v1" });
 
     expect(globalThis.fetch).not.toBe(originalFetch);
     expect(http.request).not.toBe(originalHttpRequest);

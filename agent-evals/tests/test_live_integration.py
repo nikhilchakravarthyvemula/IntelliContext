@@ -1,4 +1,4 @@
-"""Opt-in LIVE tests (``-m live``): spawn a real ``headroom proxy`` and hit a real upstream.
+"""Opt-in LIVE tests (``-m live``): spawn a real ``intellicontext proxy`` and hit a real upstream.
 
 Skipped unless the ``anthropic`` SDK is installed AND ``ANTHROPIC_API_KEY`` is set. These encode
 the Phase-0 acceptance criteria that cannot be checked without real infra:
@@ -6,7 +6,7 @@ the Phase-0 acceptance criteria that cannot be checked without real infra:
 * ``test_a0_a1_transparency`` — passthrough (A1) must produce the same round-trip as direct (A0):
   the proxy hop alters nothing. Uses a constrained, deterministic echo prompt at temperature 0 so
   the assertion isolates proxy fidelity from model sampling noise.
-* ``test_b_arm_captures_savings_live`` — the B arm emits ``x-headroom-*`` headers that the client
+* ``test_b_arm_captures_savings_live`` — the B arm emits ``x-intellicontext-*`` headers that the client
   shim captures into a SavingsStore, and ``/stats`` is readable for run-level reconciliation.
 
 Keys are read from the environment only; nothing here writes or logs a key.
@@ -20,7 +20,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from agent_evals.arms import HeadroomArm
+from agent_evals.arms import IntelliContextArm
 from agent_evals.config import Settings
 from agent_evals.metrics.savings import SavingsStore, fetch_run_savings, make_response_hook
 from agent_evals.models import ArmName, ArmSpec, Provider, ProxyMode
@@ -39,9 +39,9 @@ def _require_anthropic() -> object:
 
 def _arm(
     name: ArmName, mode: ProxyMode | None, settings: Settings, run_dir: Path, **kw: object
-) -> HeadroomArm:
+) -> IntelliContextArm:
     spec = ArmSpec(name=name, provider=Provider.ANTHROPIC, proxy_mode=mode, label=name.value)
-    return HeadroomArm(spec, settings, run_dir, **kw)  # type: ignore[arg-type]
+    return IntelliContextArm(spec, settings, run_dir, **kw)  # type: ignore[arg-type]
 
 
 async def test_a0_a1_transparency(tmp_path: Path) -> None:
@@ -75,7 +75,7 @@ async def test_b_arm_captures_savings_live(tmp_path: Path) -> None:
     hook = make_response_hook(store, lambda: task_id, pricing)
 
     arm = _arm(
-        ArmName.B_HEADROOM,
+        ArmName.B_INTELLICONTEXT,
         ProxyMode.TOKEN,
         settings,
         tmp_path,

@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import asyncio
 
-import headroom._core as core
-from headroom.transforms import content_router as cr
+import intellicontext._core as core
+from intellicontext.transforms import content_router as cr
 
 
 def test_falls_back_on_rust_exception(monkeypatch):
@@ -15,7 +15,7 @@ def test_falls_back_on_rust_exception(monkeypatch):
     def _boom(_content):
         raise RuntimeError("simulated native failure")
 
-    monkeypatch.setenv("HEADROOM_DETECT_BACKEND", "rust")
+    monkeypatch.setenv("INTELLICONTEXT_DETECT_BACKEND", "rust")
     monkeypatch.setattr(core, "detect_content_type", _boom)
     monkeypatch.setattr(cr, "_detect_panic_warned", False, raising=False)
 
@@ -34,7 +34,7 @@ def test_falls_back_on_baseexception_panic(monkeypatch):
     def _panic(_content):
         raise FakePanic("simulated pyo3 panic")
 
-    monkeypatch.setenv("HEADROOM_DETECT_BACKEND", "rust")
+    monkeypatch.setenv("INTELLICONTEXT_DETECT_BACKEND", "rust")
     monkeypatch.setattr(core, "detect_content_type", _panic)
     monkeypatch.setattr(cr, "_detect_panic_warned", False, raising=False)
 
@@ -48,7 +48,7 @@ def test_control_flow_exceptions_propagate(monkeypatch):
     def _interrupt(_content):
         raise KeyboardInterrupt
 
-    monkeypatch.setenv("HEADROOM_DETECT_BACKEND", "rust")
+    monkeypatch.setenv("INTELLICONTEXT_DETECT_BACKEND", "rust")
     monkeypatch.setattr(core, "detect_content_type", _interrupt)
     monkeypatch.setattr(cr, "_detect_panic_warned", False, raising=False)
 
@@ -64,7 +64,7 @@ def test_cancelled_error_propagates(monkeypatch):
     def _cancel(_content):
         raise asyncio.CancelledError()
 
-    monkeypatch.setenv("HEADROOM_DETECT_BACKEND", "rust")
+    monkeypatch.setenv("INTELLICONTEXT_DETECT_BACKEND", "rust")
     monkeypatch.setattr(core, "detect_content_type", _cancel)
     monkeypatch.setattr(cr, "_detect_panic_warned", False, raising=False)
 

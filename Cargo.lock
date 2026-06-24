@@ -1865,107 +1865,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "headroom-core"
-version = "0.1.0"
-dependencies = [
- "aho-corasick",
- "blake3",
- "bytes",
- "criterion",
- "dashmap",
- "fastembed",
- "flate2",
- "hf-hub 0.4.3",
- "http 1.4.0",
- "magika",
- "md-5",
- "proptest",
- "rayon",
- "redis",
- "regex",
- "rusqlite",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 1.0.69",
- "tiktoken-rs",
- "tokenizers",
- "toml",
- "tracing",
- "unidiff",
-]
-
-[[package]]
-name = "headroom-parity"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "headroom-core",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "headroom-proxy"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "aws-config",
- "aws-credential-types",
- "aws-sigv4",
- "aws-smithy-runtime-api",
- "axum",
- "bytes",
- "bytesize",
- "clap",
- "crc32fast",
- "futures",
- "futures-util",
- "gcp_auth",
- "headroom-core",
- "http 1.4.0",
- "http-body-util",
- "humantime",
- "hyper",
- "hyper-util",
- "lru",
- "md-5",
- "pin-project-lite",
- "prometheus",
- "proptest",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror 1.0.69",
- "tokio",
- "tokio-stream",
- "tokio-tungstenite",
- "tokio-util",
- "tower",
- "tower-http",
- "tracing",
- "tracing-subscriber",
- "url",
- "uuid",
- "wiremock",
-]
-
-[[package]]
-name = "headroom-py"
-version = "0.1.0"
-dependencies = [
- "cc",
- "headroom-core",
- "pyo3",
- "pyo3-log",
- "serde_json",
-]
-
-[[package]]
 name = "heck"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2406,6 +2305,107 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "79cf5c93f93228cf8efb3ba362535fb11199ac548a09ce117c9b1adc3030d706"
 dependencies = [
  "rustversion",
+]
+
+[[package]]
+name = "intellicontext-core"
+version = "0.1.0"
+dependencies = [
+ "aho-corasick",
+ "blake3",
+ "bytes",
+ "criterion",
+ "dashmap",
+ "fastembed",
+ "flate2",
+ "hf-hub 0.4.3",
+ "http 1.4.0",
+ "magika",
+ "md-5",
+ "proptest",
+ "rayon",
+ "redis",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tiktoken-rs",
+ "tokenizers",
+ "toml",
+ "tracing",
+ "unidiff",
+]
+
+[[package]]
+name = "intellicontext-parity"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "intellicontext-core",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "intellicontext-proxy"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "aws-config",
+ "aws-credential-types",
+ "aws-sigv4",
+ "aws-smithy-runtime-api",
+ "axum",
+ "bytes",
+ "bytesize",
+ "clap",
+ "crc32fast",
+ "futures",
+ "futures-util",
+ "gcp_auth",
+ "http 1.4.0",
+ "http-body-util",
+ "humantime",
+ "hyper",
+ "hyper-util",
+ "intellicontext-core",
+ "lru",
+ "md-5",
+ "pin-project-lite",
+ "prometheus",
+ "proptest",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 1.0.69",
+ "tokio",
+ "tokio-stream",
+ "tokio-tungstenite",
+ "tokio-util",
+ "tower",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+ "url",
+ "uuid",
+ "wiremock",
+]
+
+[[package]]
+name = "intellicontext-py"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "intellicontext-core",
+ "pyo3",
+ "pyo3-log",
+ "serde_json",
 ]
 
 [[package]]

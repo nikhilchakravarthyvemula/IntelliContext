@@ -6,8 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from headroom.install.models import DeploymentManifest, InstallPreset
-from headroom.install.runtime import (
+from intellicontext.install.models import DeploymentManifest, InstallPreset
+from intellicontext.install.runtime import (
     _clear_pid,
     _deployment_env,
     _mount_source,
@@ -16,7 +16,7 @@ from headroom.install.runtime import (
     _write_pid,
     acquire_runtime_start_lock,
     build_runtime_command,
-    resolve_headroom_command,
+    resolve_intellicontext_command,
     run_foreground,
     runtime_status,
     start_detached_agent,
@@ -41,8 +41,8 @@ def test_build_runtime_command_for_docker_includes_deployment_env(
         port=8787,
         host="127.0.0.1",
         backend="anthropic",
-        image="ghcr.io/chopratejas/headroom:latest",
-        base_env={"HEADROOM_PORT": "8787"},
+        image="ghcr.io/chopratejas/intellicontext:latest",
+        base_env={"INTELLICONTEXT_PORT": "8787"},
         proxy_args=["--host", "127.0.0.1", "--port", "8787"],
     )
 
@@ -50,14 +50,14 @@ def test_build_runtime_command_for_docker_includes_deployment_env(
 
     joined = " ".join(command)
     assert command[:3] == ["docker", "run", "--rm"]
-    assert "HEADROOM_DEPLOYMENT_PROFILE=default" in joined
-    assert "HEADROOM_DEPLOYMENT_PRESET=persistent-docker" in joined
+    assert "INTELLICONTEXT_DEPLOYMENT_PROFILE=default" in joined
+    assert "INTELLICONTEXT_DEPLOYMENT_PRESET=persistent-docker" in joined
     assert "127.0.0.1:8787:8787" in joined
-    assert "ghcr.io/chopratejas/headroom:latest" in command
-    # Canonical Headroom filesystem contract (issue #175) forwarded into
+    assert "ghcr.io/chopratejas/intellicontext:latest" in command
+    # Canonical IntelliContext filesystem contract (issue #175) forwarded into
     # the container.
-    assert "HEADROOM_WORKSPACE_DIR=/tmp/headroom-home/.headroom" in command
-    assert "HEADROOM_CONFIG_DIR=/tmp/headroom-home/.headroom/config" in command
+    assert "INTELLICONTEXT_WORKSPACE_DIR=/tmp/intellicontext-home/.intellicontext" in command
+    assert "INTELLICONTEXT_CONFIG_DIR=/tmp/intellicontext-home/.intellicontext/config" in command
 
 
 def test_build_runtime_command_for_docker_matches_wrapper_parity(
@@ -77,14 +77,14 @@ def test_build_runtime_command_for_docker_matches_wrapper_parity(
         port=8787,
         host="127.0.0.1",
         backend="anthropic",
-        image="ghcr.io/chopratejas/headroom:latest",
-        base_env={"HEADROOM_PORT": "8787"},
+        image="ghcr.io/chopratejas/intellicontext:latest",
+        base_env={"INTELLICONTEXT_PORT": "8787"},
         proxy_args=["--host", "127.0.0.1", "--port", "8787"],
     )
 
     command = build_runtime_command(manifest)
 
-    assert (tmp_path / ".headroom").is_dir()
+    assert (tmp_path / ".intellicontext").is_dir()
     assert (tmp_path / ".claude").is_dir()
     assert (tmp_path / ".codex").is_dir()
     assert (tmp_path / ".gemini").is_dir()
@@ -97,10 +97,10 @@ def test_build_runtime_command_for_docker_matches_wrapper_parity(
 def test_build_runtime_command_for_docker_does_not_duplicate_entrypoint(
     monkeypatch, tmp_path: Path
 ) -> None:
-    """The image ENTRYPOINT is already ``["headroom", "proxy"]`` (Dockerfile),
-    so the args appended after the image name must NOT re-add ``headroom proxy``
-    or Docker runs ``headroom proxy headroom proxy ...`` and Click aborts with
-    "Got unexpected extra arguments (headroom proxy)" (issue #833)."""
+    """The image ENTRYPOINT is already ``["intellicontext", "proxy"]`` (Dockerfile),
+    so the args appended after the image name must NOT re-add ``intellicontext proxy``
+    or Docker runs ``intellicontext proxy intellicontext proxy ...`` and Click aborts with
+    "Got unexpected extra arguments (intellicontext proxy)" (issue #833)."""
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     manifest = DeploymentManifest(
         profile="default",
@@ -113,8 +113,8 @@ def test_build_runtime_command_for_docker_does_not_duplicate_entrypoint(
         port=8787,
         host="127.0.0.1",
         backend="anthropic",
-        image="ghcr.io/chopratejas/headroom:latest",
-        base_env={"HEADROOM_PORT": "8787"},
+        image="ghcr.io/chopratejas/intellicontext:latest",
+        base_env={"INTELLICONTEXT_PORT": "8787"},
         proxy_args=["--host", "127.0.0.1", "--port", "8787", "--backend", "anthropic"],
     )
 
@@ -123,7 +123,7 @@ def test_build_runtime_command_for_docker_does_not_duplicate_entrypoint(
     # Everything after the image name is what Docker appends to the ENTRYPOINT.
     image_idx = command.index(manifest.image)
     container_args = command[image_idx + 1 :]
-    assert "headroom" not in container_args, (
+    assert "intellicontext" not in container_args, (
         f"container args re-add the ENTRYPOINT — got {container_args}"
     )
     assert "proxy" not in container_args, (
@@ -134,18 +134,18 @@ def test_build_runtime_command_for_docker_does_not_duplicate_entrypoint(
     assert container_args[2:] == ["--port", "8787", "--backend", "anthropic"]
 
 
-def test_resolve_headroom_command_prefers_headroom_binary(monkeypatch) -> None:
+def test_resolve_intellicontext_command_prefers_intellicontext_binary(monkeypatch) -> None:
     monkeypatch.setattr(
-        "shutil.which", lambda name: "/usr/bin/headroom" if name == "headroom" else None
+        "shutil.which", lambda name: "/usr/bin/intellicontext" if name == "intellicontext" else None
     )
 
-    assert resolve_headroom_command() == ["/usr/bin/headroom"]
+    assert resolve_intellicontext_command() == ["/usr/bin/intellicontext"]
 
 
-def test_resolve_headroom_command_falls_back_to_python_module(monkeypatch) -> None:
+def test_resolve_intellicontext_command_falls_back_to_python_module(monkeypatch) -> None:
     monkeypatch.setattr("shutil.which", lambda name: None)
-    monkeypatch.setattr("headroom.install.runtime.sys.executable", "/usr/bin/python")
-    assert resolve_headroom_command() == ["/usr/bin/python", "-m", "headroom.cli"]
+    monkeypatch.setattr("intellicontext.install.runtime.sys.executable", "/usr/bin/python")
+    assert resolve_intellicontext_command() == ["/usr/bin/python", "-m", "intellicontext.cli"]
 
 
 def test_runtime_env_and_mount_source(monkeypatch) -> None:
@@ -162,27 +162,27 @@ def test_runtime_env_and_mount_source(monkeypatch) -> None:
         backend="anthropic",
         base_env={"EXTRA": "1"},
     )
-    monkeypatch.setattr("headroom.install.runtime.os.environ", {"BASE": "x"})
+    monkeypatch.setattr("intellicontext.install.runtime.os.environ", {"BASE": "x"})
 
     assert _deployment_env(manifest) == {
-        "HEADROOM_DEPLOYMENT_PROFILE": "default",
-        "HEADROOM_DEPLOYMENT_PRESET": "persistent-service",
-        "HEADROOM_DEPLOYMENT_RUNTIME": "python",
-        "HEADROOM_DEPLOYMENT_SUPERVISOR": "service",
-        "HEADROOM_DEPLOYMENT_SCOPE": "user",
+        "INTELLICONTEXT_DEPLOYMENT_PROFILE": "default",
+        "INTELLICONTEXT_DEPLOYMENT_PRESET": "persistent-service",
+        "INTELLICONTEXT_DEPLOYMENT_RUNTIME": "python",
+        "INTELLICONTEXT_DEPLOYMENT_SUPERVISOR": "service",
+        "INTELLICONTEXT_DEPLOYMENT_SCOPE": "user",
     }
     assert _runtime_env(manifest)["BASE"] == "x"
     assert _runtime_env(manifest)["EXTRA"] == "1"
-    assert _runtime_env(manifest)["HEADROOM_DEPLOYMENT_PROFILE"] == "default"
+    assert _runtime_env(manifest)["INTELLICONTEXT_DEPLOYMENT_PROFILE"] == "default"
 
-    monkeypatch.setattr("headroom.install.runtime.sys.platform", "win32")
-    assert _mount_source("C:\\Users\\me", ".headroom") == "C:\\Users\\me\\.headroom"
-    monkeypatch.setattr("headroom.install.runtime.sys.platform", "linux")
-    assert _mount_source("/home/me", ".headroom") == "/home/me/.headroom"
+    monkeypatch.setattr("intellicontext.install.runtime.sys.platform", "win32")
+    assert _mount_source("C:\\Users\\me", ".intellicontext") == "C:\\Users\\me\\.intellicontext"
+    monkeypatch.setattr("intellicontext.install.runtime.sys.platform", "linux")
+    assert _mount_source("/home/me", ".intellicontext") == "/home/me/.intellicontext"
 
 
 def test_build_runtime_command_python_and_docker_user(monkeypatch, tmp_path: Path) -> None:
-    monkeypatch.setattr("headroom.install.runtime.sys.executable", "/usr/bin/python")
+    monkeypatch.setattr("intellicontext.install.runtime.sys.executable", "/usr/bin/python")
     manifest = DeploymentManifest(
         profile="default",
         preset="persistent-service",
@@ -199,7 +199,7 @@ def test_build_runtime_command_python_and_docker_user(monkeypatch, tmp_path: Pat
     assert build_runtime_command(manifest) == [
         "/usr/bin/python",
         "-m",
-        "headroom.cli",
+        "intellicontext.cli",
         "proxy",
         "--host",
         "127.0.0.1",
@@ -208,9 +208,9 @@ def test_build_runtime_command_python_and_docker_user(monkeypatch, tmp_path: Pat
     ]
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setattr("headroom.install.runtime.sys.platform", "linux")
-    monkeypatch.setattr("headroom.install.runtime.os.getuid", lambda: 1000, raising=False)
-    monkeypatch.setattr("headroom.install.runtime.os.getgid", lambda: 1001, raising=False)
+    monkeypatch.setattr("intellicontext.install.runtime.sys.platform", "linux")
+    monkeypatch.setattr("intellicontext.install.runtime.os.getuid", lambda: 1000, raising=False)
+    monkeypatch.setattr("intellicontext.install.runtime.os.getgid", lambda: 1001, raising=False)
     docker_manifest = DeploymentManifest(
         profile="default",
         preset="persistent-docker",
@@ -222,8 +222,8 @@ def test_build_runtime_command_python_and_docker_user(monkeypatch, tmp_path: Pat
         port=8787,
         host="127.0.0.1",
         backend="anthropic",
-        image="ghcr.io/chopratejas/headroom:latest",
-        base_env={"HEADROOM_PORT": "8787"},
+        image="ghcr.io/chopratejas/intellicontext:latest",
+        base_env={"INTELLICONTEXT_PORT": "8787"},
         proxy_args=["--host", "127.0.0.1", "--port", "8787"],
     )
     command = build_runtime_command(docker_manifest)
@@ -233,7 +233,7 @@ def test_build_runtime_command_python_and_docker_user(monkeypatch, tmp_path: Pat
 
 def test_read_pid_handles_invalid_content(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    pid_file = tmp_path / ".headroom" / "deploy" / "default" / "runner.pid"
+    pid_file = tmp_path / ".intellicontext" / "deploy" / "default" / "runner.pid"
     pid_file.parent.mkdir(parents=True)
     pid_file.write_text("not-a-pid", encoding="utf-8")
 
@@ -265,7 +265,7 @@ def test_runtime_start_lock_is_nonblocking(monkeypatch, tmp_path: Path) -> None:
 def test_runtime_start_lock_blocks_another_process(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     script = (
-        "from headroom.install.runtime import acquire_runtime_start_lock\n"
+        "from intellicontext.install.runtime import acquire_runtime_start_lock\n"
         "with acquire_runtime_start_lock('default') as acquired:\n"
         "    print(acquired)\n"
     )
@@ -287,12 +287,12 @@ def test_runtime_start_lock_blocks_another_process(monkeypatch, tmp_path: Path) 
 def test_run_foreground_and_detached_helpers(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setattr(
-        "headroom.install.runtime.build_runtime_command", lambda manifest: ["headroom", "proxy"]
+        "intellicontext.install.runtime.build_runtime_command", lambda manifest: ["intellicontext", "proxy"]
     )
-    monkeypatch.setattr("headroom.install.runtime._runtime_env", lambda manifest: {"ENV": "1"})
+    monkeypatch.setattr("intellicontext.install.runtime._runtime_env", lambda manifest: {"ENV": "1"})
     signal_calls: list[int] = []
     monkeypatch.setattr(
-        "headroom.install.runtime.signal.signal", lambda sig, fn: signal_calls.append(sig)
+        "intellicontext.install.runtime.signal.signal", lambda sig, fn: signal_calls.append(sig)
     )
 
     class FakeProc:
@@ -321,7 +321,7 @@ def test_run_foreground_and_detached_helpers(monkeypatch, tmp_path: Path) -> Non
         popen_calls.append((command, kwargs))
         return fake_proc
 
-    monkeypatch.setattr("headroom.install.runtime.subprocess.Popen", fake_popen)
+    monkeypatch.setattr("intellicontext.install.runtime.subprocess.Popen", fake_popen)
     manifest = DeploymentManifest(
         profile="default",
         preset="persistent-service",
@@ -335,27 +335,27 @@ def test_run_foreground_and_detached_helpers(monkeypatch, tmp_path: Path) -> Non
         backend="anthropic",
     )
     assert run_foreground(manifest) == 7
-    assert popen_calls[0][0] == ["headroom", "proxy"]
+    assert popen_calls[0][0] == ["intellicontext", "proxy"]
     assert signal.SIGINT in signal_calls
     assert signal.SIGTERM in signal_calls
     assert _read_pid("default") is None
 
-    monkeypatch.setattr("headroom.install.runtime.resolve_headroom_command", lambda: ["headroom"])
-    monkeypatch.setattr("headroom.install.runtime.sys.platform", "win32")
-    monkeypatch.setattr("headroom.install.runtime.subprocess.DETACHED_PROCESS", 1, raising=False)
+    monkeypatch.setattr("intellicontext.install.runtime.resolve_intellicontext_command", lambda: ["intellicontext"])
+    monkeypatch.setattr("intellicontext.install.runtime.sys.platform", "win32")
+    monkeypatch.setattr("intellicontext.install.runtime.subprocess.DETACHED_PROCESS", 1, raising=False)
     monkeypatch.setattr(
-        "headroom.install.runtime.subprocess.CREATE_NEW_PROCESS_GROUP", 2, raising=False
+        "intellicontext.install.runtime.subprocess.CREATE_NEW_PROCESS_GROUP", 2, raising=False
     )
     fake_proc_nt = FakeProc()
     monkeypatch.setattr(
-        "headroom.install.runtime.subprocess.Popen", lambda command, **kwargs: fake_proc_nt
+        "intellicontext.install.runtime.subprocess.Popen", lambda command, **kwargs: fake_proc_nt
     )
     assert start_detached_agent("demo") is fake_proc_nt
 
-    monkeypatch.setattr("headroom.install.runtime.sys.platform", "linux")
+    monkeypatch.setattr("intellicontext.install.runtime.sys.platform", "linux")
     fake_proc_posix = FakeProc()
     monkeypatch.setattr(
-        "headroom.install.runtime.subprocess.Popen", lambda command, **kwargs: fake_proc_posix
+        "intellicontext.install.runtime.subprocess.Popen", lambda command, **kwargs: fake_proc_posix
     )
     assert start_detached_agent("demo") is fake_proc_posix
 
@@ -363,11 +363,11 @@ def test_run_foreground_and_detached_helpers(monkeypatch, tmp_path: Path) -> Non
 def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path) -> None:
     calls: list[list[str]] = []
     monkeypatch.setattr(
-        "headroom.install.runtime.subprocess.run",
+        "intellicontext.install.runtime.subprocess.run",
         lambda command, **kwargs: calls.append(command) or type("Result", (), {"stdout": ""})(),
     )
     monkeypatch.setattr(
-        "headroom.install.runtime.build_runtime_command",
+        "intellicontext.install.runtime.build_runtime_command",
         lambda manifest: [
             "docker",
             "run",
@@ -390,11 +390,11 @@ def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path
         port=8787,
         host="127.0.0.1",
         backend="anthropic",
-        container_name="headroom-default",
+        container_name="intellicontext-default",
     )
     start_persistent_docker(manifest)
     assert calls == [
-        ["docker", "rm", "-f", "headroom-default"],
+        ["docker", "rm", "-f", "intellicontext-default"],
         [
             "docker",
             "run",
@@ -402,7 +402,7 @@ def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path
             "--restart",
             "unless-stopped",
             "--name",
-            "headroom-default",
+            "intellicontext-default",
             "-p",
             "127.0.0.1:8787:8787",
             "image",
@@ -426,7 +426,7 @@ def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path
     _write_pid("default", 123)
     killed: list[tuple[int, int]] = []
     monkeypatch.setattr(
-        "headroom.install.runtime.os.kill", lambda pid, sig: killed.append((pid, sig))
+        "intellicontext.install.runtime.os.kill", lambda pid, sig: killed.append((pid, sig))
     )
     stop_runtime(python_manifest)
     assert killed == [(123, signal.SIGTERM)]
@@ -434,7 +434,7 @@ def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path
 
     _write_pid("default", 124)
     monkeypatch.setattr(
-        "headroom.install.runtime.os.kill",
+        "intellicontext.install.runtime.os.kill",
         lambda pid, sig: (_ for _ in ()).throw(OSError("gone")),
     )
     stop_runtime(python_manifest)
@@ -442,14 +442,14 @@ def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path
 
     probe_results = iter([False, False, True])
     sleeps: list[int] = []
-    monkeypatch.setattr("headroom.install.runtime.probe_ready", lambda url: next(probe_results))
+    monkeypatch.setattr("intellicontext.install.runtime.probe_ready", lambda url: next(probe_results))
     monkeypatch.setattr(
-        "headroom.install.runtime.time.sleep", lambda seconds: sleeps.append(seconds)
+        "intellicontext.install.runtime.time.sleep", lambda seconds: sleeps.append(seconds)
     )
     assert wait_ready(python_manifest, timeout_seconds=3) is True
     assert sleeps == [1, 1]
 
-    monkeypatch.setattr("headroom.install.runtime.probe_ready", lambda url: False)
+    monkeypatch.setattr("intellicontext.install.runtime.probe_ready", lambda url: False)
     sleeps.clear()
     assert wait_ready(python_manifest, timeout_seconds=2) is False
     assert sleeps == [1, 1]
@@ -459,7 +459,7 @@ def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path
             self.stdout = stdout
 
     monkeypatch.setattr(
-        "headroom.install.runtime.subprocess.run",
+        "intellicontext.install.runtime.subprocess.run",
         lambda command, **kwargs: Result(stdout=""),
     )
     assert runtime_status(manifest) == "stopped"
@@ -467,7 +467,7 @@ def test_start_stop_wait_and_runtime_status_branches(monkeypatch, tmp_path: Path
 
     _write_pid("default", 125)
     monkeypatch.setattr(
-        "headroom.install.runtime.os.kill", lambda pid, sig: (_ for _ in ()).throw(OSError())
+        "intellicontext.install.runtime.os.kill", lambda pid, sig: (_ for _ in ()).throw(OSError())
     )
     assert runtime_status(python_manifest) == "stopped"
 
@@ -485,19 +485,19 @@ def test_stop_runtime_for_docker_stops_and_removes_container(monkeypatch) -> Non
         port=8787,
         host="127.0.0.1",
         backend="anthropic",
-        container_name="headroom-default",
+        container_name="intellicontext-default",
     )
 
     monkeypatch.setattr(
-        "headroom.install.runtime.subprocess.run",
+        "intellicontext.install.runtime.subprocess.run",
         lambda command, **kwargs: calls.append(command),
     )
 
     stop_runtime(manifest)
 
     assert calls == [
-        ["docker", "stop", "headroom-default"],
-        ["docker", "rm", "-f", "headroom-default"],
+        ["docker", "stop", "intellicontext-default"],
+        ["docker", "rm", "-f", "intellicontext-default"],
     ]
 
 
@@ -513,7 +513,7 @@ def test_runtime_status_reads_container_and_pid_state(monkeypatch, tmp_path: Pat
         port=8787,
         host="127.0.0.1",
         backend="anthropic",
-        container_name="headroom-default",
+        container_name="intellicontext-default",
     )
 
     class Result:
@@ -521,16 +521,16 @@ def test_runtime_status_reads_container_and_pid_state(monkeypatch, tmp_path: Pat
             self.stdout = stdout
 
     monkeypatch.setattr(
-        "headroom.install.runtime.subprocess.run",
-        lambda command, **kwargs: Result(stdout="headroom-default\n"),
+        "intellicontext.install.runtime.subprocess.run",
+        lambda command, **kwargs: Result(stdout="intellicontext-default\n"),
     )
     assert runtime_status(docker_manifest) == "running"
 
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    pid_file = tmp_path / ".headroom" / "deploy" / "default" / "runner.pid"
+    pid_file = tmp_path / ".intellicontext" / "deploy" / "default" / "runner.pid"
     pid_file.parent.mkdir(parents=True)
     pid_file.write_text("123", encoding="utf-8")
-    monkeypatch.setattr("headroom.install.runtime.os.kill", lambda pid, sig: None)
+    monkeypatch.setattr("intellicontext.install.runtime.os.kill", lambda pid, sig: None)
     python_manifest = DeploymentManifest(
         profile="default",
         preset="persistent-service",

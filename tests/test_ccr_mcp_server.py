@@ -5,13 +5,13 @@ import json
 
 import pytest
 
-from headroom.cache.compression_store import (
+from intellicontext.cache.compression_store import (
     get_compression_store,
     reset_compression_store,
 )
 from tests._mcp_stub import import_module_with_mcp_stub
 
-mcp_server = import_module_with_mcp_stub("headroom.ccr.mcp_server")
+mcp_server = import_module_with_mcp_stub("intellicontext.ccr.mcp_server")
 
 
 def test_shared_stats_work_without_fcntl(monkeypatch, tmp_path) -> None:
@@ -49,7 +49,7 @@ def fresh_store():
 
 def test_mcp_uses_shared_singleton_store(fresh_store) -> None:
     """MCP's store is the global singleton, not a private instance."""
-    server = mcp_server.HeadroomMCPServer(check_proxy=False)
+    server = mcp_server.IntelliContextMCPServer(check_proxy=False)
     assert server._get_local_store() is get_compression_store()
 
 
@@ -60,7 +60,7 @@ def test_mcp_retrieves_proxy_stored_content(fresh_store) -> None:
     original = '{"some": "original proxy-compressed content"}'
     hash_key = get_compression_store().store(original, '{"compressed": true}')
 
-    server = mcp_server.HeadroomMCPServer(check_proxy=False)
+    server = mcp_server.IntelliContextMCPServer(check_proxy=False)
     result = asyncio.run(server._retrieve_content(hash_key, query=None))
 
     assert result.get("source") == "local"
@@ -72,7 +72,7 @@ def test_compress_savings_percent_tracks_token_counts(fresh_store) -> None:
     token counts — never the retained percentage. Regression for the inversion
     where ``(1 - compression_ratio)`` reported a no-op (0% saved) as 100%."""
     pytest.importorskip("mcp", reason="MCP SDK required")
-    server = mcp_server.HeadroomMCPServer(check_proxy=False)
+    server = mcp_server.IntelliContextMCPServer(check_proxy=False)
 
     # Repetitive JSON array — the shape the engine actually compresses.
     content = json.dumps([{"id": i, "status": "ok", "kind": "run"} for i in range(40)])
@@ -100,7 +100,7 @@ def test_mcp_retrieve_with_nonmatching_query_returns_full_content(fresh_store) -
     # Precondition: the query genuinely matches nothing above the BM25 floor.
     assert get_compression_store().search(hash_key, "zzqx_nonmatching_token") == []
 
-    server = mcp_server.HeadroomMCPServer(check_proxy=False)
+    server = mcp_server.IntelliContextMCPServer(check_proxy=False)
     result = asyncio.run(server._retrieve_content(hash_key, query="zzqx_nonmatching_token"))
 
     assert "error" not in result
@@ -111,6 +111,6 @@ def test_mcp_retrieve_with_nonmatching_query_returns_full_content(fresh_store) -
 
 def test_mcp_retrieve_missing_hash_still_errors(fresh_store) -> None:
     """A genuinely missing hash must still report "Content not found"."""
-    server = mcp_server.HeadroomMCPServer(check_proxy=False)
+    server = mcp_server.IntelliContextMCPServer(check_proxy=False)
     result = asyncio.run(server._retrieve_content("nonexistent_hash", query="anything"))
     assert "Content not found" in result.get("error", "")

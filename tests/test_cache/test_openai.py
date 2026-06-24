@@ -2,8 +2,8 @@
 
 import pytest
 
-from headroom.cache import CacheConfig, OpenAICacheOptimizer, OptimizationContext
-from headroom.cache.base import CacheStrategy
+from intellicontext.cache import CacheConfig, OpenAICacheOptimizer, OptimizationContext
+from intellicontext.cache.base import CacheStrategy
 
 
 class TestOpenAICacheOptimizer:

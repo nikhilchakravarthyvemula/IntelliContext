@@ -11,16 +11,16 @@ import type {
   OpenAIMessage,
   CompressOptions,
   CompressResult,
-  HeadroomClientOptions,
-  HeadroomClientInterface,
+  IntelliContextClientOptions,
+  IntelliContextClientInterface,
   ProxyCompressResponse,
   ProxyErrorResponse,
 } from "../src/types.js";
 import {
-  HeadroomError,
-  HeadroomConnectionError,
-  HeadroomAuthError,
-  HeadroomCompressError,
+  IntelliContextError,
+  IntelliContextConnectionError,
+  IntelliContextAuthError,
+  IntelliContextCompressError,
 } from "../src/types.js";
 
 describe("Message types", () => {
@@ -115,7 +115,7 @@ describe("CompressOptions", () => {
       number | undefined
     >();
     expectTypeOf<CompressOptions["client"]>().toEqualTypeOf<
-      HeadroomClientInterface | undefined
+      IntelliContextClientInterface | undefined
     >();
   });
 });
@@ -136,84 +136,84 @@ describe("CompressResult", () => {
   });
 });
 
-describe("HeadroomClientOptions", () => {
+describe("IntelliContextClientOptions", () => {
   it("all fields are optional", () => {
-    expectTypeOf<HeadroomClientOptions>().toMatchTypeOf<{}>();
+    expectTypeOf<IntelliContextClientOptions>().toMatchTypeOf<{}>();
   });
 
   it("has expected optional fields", () => {
-    expectTypeOf<HeadroomClientOptions["baseUrl"]>().toEqualTypeOf<
+    expectTypeOf<IntelliContextClientOptions["baseUrl"]>().toEqualTypeOf<
       string | undefined
     >();
-    expectTypeOf<HeadroomClientOptions["apiKey"]>().toEqualTypeOf<
+    expectTypeOf<IntelliContextClientOptions["apiKey"]>().toEqualTypeOf<
       string | undefined
     >();
-    expectTypeOf<HeadroomClientOptions["timeout"]>().toEqualTypeOf<
+    expectTypeOf<IntelliContextClientOptions["timeout"]>().toEqualTypeOf<
       number | undefined
     >();
-    expectTypeOf<HeadroomClientOptions["fallback"]>().toEqualTypeOf<
+    expectTypeOf<IntelliContextClientOptions["fallback"]>().toEqualTypeOf<
       boolean | undefined
     >();
-    expectTypeOf<HeadroomClientOptions["retries"]>().toEqualTypeOf<
+    expectTypeOf<IntelliContextClientOptions["retries"]>().toEqualTypeOf<
       number | undefined
     >();
   });
 });
 
-describe("HeadroomClientInterface", () => {
+describe("IntelliContextClientInterface", () => {
   it("has compress method", () => {
-    expectTypeOf<HeadroomClientInterface>().toHaveProperty("compress");
+    expectTypeOf<IntelliContextClientInterface>().toHaveProperty("compress");
   });
 
   it("compress returns Promise<CompressResult>", () => {
-    expectTypeOf<HeadroomClientInterface["compress"]>().returns.toEqualTypeOf<
+    expectTypeOf<IntelliContextClientInterface["compress"]>().returns.toEqualTypeOf<
       Promise<CompressResult>
     >();
   });
 
   it("compress accepts messages and optional options", () => {
-    expectTypeOf<HeadroomClientInterface["compress"]>().parameters.toEqualTypeOf<
+    expectTypeOf<IntelliContextClientInterface["compress"]>().parameters.toEqualTypeOf<
       [OpenAIMessage[], ({ model?: string } | undefined)?]
     >();
   });
 });
 
 describe("Error classes", () => {
-  it("HeadroomError extends Error", () => {
-    expectTypeOf<HeadroomError>().toMatchTypeOf<Error>();
+  it("IntelliContextError extends Error", () => {
+    expectTypeOf<IntelliContextError>().toMatchTypeOf<Error>();
   });
 
-  it("HeadroomConnectionError extends HeadroomError", () => {
-    expectTypeOf<HeadroomConnectionError>().toMatchTypeOf<HeadroomError>();
+  it("IntelliContextConnectionError extends IntelliContextError", () => {
+    expectTypeOf<IntelliContextConnectionError>().toMatchTypeOf<IntelliContextError>();
   });
 
-  it("HeadroomAuthError extends HeadroomError", () => {
-    expectTypeOf<HeadroomAuthError>().toMatchTypeOf<HeadroomError>();
+  it("IntelliContextAuthError extends IntelliContextError", () => {
+    expectTypeOf<IntelliContextAuthError>().toMatchTypeOf<IntelliContextError>();
   });
 
-  it("HeadroomCompressError extends HeadroomError", () => {
-    expectTypeOf<HeadroomCompressError>().toMatchTypeOf<HeadroomError>();
+  it("IntelliContextCompressError extends IntelliContextError", () => {
+    expectTypeOf<IntelliContextCompressError>().toMatchTypeOf<IntelliContextError>();
   });
 
-  it("HeadroomCompressError has statusCode and errorType", () => {
-    expectTypeOf<HeadroomCompressError>().toHaveProperty("statusCode");
-    expectTypeOf<HeadroomCompressError["statusCode"]>().toBeNumber();
-    expectTypeOf<HeadroomCompressError>().toHaveProperty("errorType");
-    expectTypeOf<HeadroomCompressError["errorType"]>().toBeString();
+  it("IntelliContextCompressError has statusCode and errorType", () => {
+    expectTypeOf<IntelliContextCompressError>().toHaveProperty("statusCode");
+    expectTypeOf<IntelliContextCompressError["statusCode"]>().toBeNumber();
+    expectTypeOf<IntelliContextCompressError>().toHaveProperty("errorType");
+    expectTypeOf<IntelliContextCompressError["errorType"]>().toBeString();
   });
 
   it("error classes are constructable", () => {
-    const err = new HeadroomError("test");
+    const err = new IntelliContextError("test");
     expectTypeOf(err).toMatchTypeOf<Error>();
 
-    const connErr = new HeadroomConnectionError("test");
-    expectTypeOf(connErr).toMatchTypeOf<HeadroomError>();
+    const connErr = new IntelliContextConnectionError("test");
+    expectTypeOf(connErr).toMatchTypeOf<IntelliContextError>();
 
-    const authErr = new HeadroomAuthError("test");
-    expectTypeOf(authErr).toMatchTypeOf<HeadroomError>();
+    const authErr = new IntelliContextAuthError("test");
+    expectTypeOf(authErr).toMatchTypeOf<IntelliContextError>();
 
-    const compressErr = new HeadroomCompressError(500, "server_error", "test");
-    expectTypeOf(compressErr).toMatchTypeOf<HeadroomError>();
+    const compressErr = new IntelliContextCompressError(500, "server_error", "test");
+    expectTypeOf(compressErr).toMatchTypeOf<IntelliContextError>();
     expectTypeOf(compressErr.statusCode).toBeNumber();
     expectTypeOf(compressErr.errorType).toBeString();
   });

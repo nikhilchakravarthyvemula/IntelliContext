@@ -3,9 +3,9 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from headroom.proxy import server
-from headroom.proxy.models import ProxyConfig
-from headroom.proxy.server import create_app
+from intellicontext.proxy import server
+from intellicontext.proxy.models import ProxyConfig
+from intellicontext.proxy.server import create_app
 
 
 class FakeRequestLogger:
@@ -86,7 +86,7 @@ def test_stats_refreshes_recent_requests_when_cached() -> None:
 
 
 def test_agent_usage_totals_use_proxy_only_savings(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("HEADROOM_REQUIRE_RUST_CORE", "false")
+    monkeypatch.setenv("INTELLICONTEXT_REQUIRE_RUST_CORE", "false")
     monkeypatch.setattr(
         server,
         "_get_context_tool_stats",

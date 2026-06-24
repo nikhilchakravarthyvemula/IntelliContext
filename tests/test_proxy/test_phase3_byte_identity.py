@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import asyncio
 
-from headroom.cache.compression_cache import CompressionCache
-from headroom.proxy.background_compression import BackgroundCompressor
+from intellicontext.cache.compression_cache import CompressionCache
+from intellicontext.proxy.background_compression import BackgroundCompressor
 
 
 def _tool(content: str) -> dict:

@@ -12,10 +12,10 @@ from __future__ import annotations
 
 import pytest
 
-from headroom import onnx_runtime
-from headroom.transforms import kompress_compressor as kc
-from headroom.transforms.content_router import ContentRouter, ContentRouterConfig
-from headroom.transforms.kompress_compressor import KompressModelNotCached
+from intellicontext import onnx_runtime
+from intellicontext.transforms import kompress_compressor as kc
+from intellicontext.transforms.content_router import ContentRouter, ContentRouterConfig
+from intellicontext.transforms.kompress_compressor import KompressModelNotCached
 
 
 def test_local_first_no_network_when_disallowed(monkeypatch):

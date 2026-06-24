@@ -1,7 +1,7 @@
 // --- Core ---
 export { compress } from "./compress.js";
-export { HeadroomClient } from "./client.js";
-export type { ExtendedClientOptions, HeadroomParams } from "./client.js";
+export { IntelliContextClient } from "./client.js";
+export type { ExtendedClientOptions, IntelliContextParams } from "./client.js";
 export { simulate } from "./simulate.js";
 export type { SimulateOptions } from "./simulate.js";
 
@@ -28,16 +28,16 @@ export type {
   OpenAIMessage,
   CompressOptions,
   CompressResult,
-  HeadroomClientOptions,
-  HeadroomClientInterface,
+  IntelliContextClientOptions,
+  IntelliContextClientInterface,
 } from "./types.js";
 
 // --- Errors (full hierarchy) ---
 export {
-  HeadroomError,
-  HeadroomConnectionError,
-  HeadroomAuthError,
-  HeadroomCompressError,
+  IntelliContextError,
+  IntelliContextConnectionError,
+  IntelliContextAuthError,
+  IntelliContextCompressError,
   ConfigurationError,
   ProviderError,
   StorageError,
@@ -50,7 +50,7 @@ export {
 
 // --- Config types ---
 export type {
-  HeadroomMode,
+  IntelliContextMode,
   RelevanceTier,
   ContentType,
   BlockKind,
@@ -67,7 +67,7 @@ export type {
   PrefixFreezeConfig,
   ReadLifecycleConfig,
   CompressionProfile,
-  HeadroomConfig,
+  IntelliContextConfig,
 } from "./types/config.js";
 
 // --- Data models ---
@@ -109,13 +109,13 @@ export type {
   SharedContextOptions,
 } from "./shared-context.js";
 
-// --- Filesystem contract (parity shell with headroom.paths) ---
+// --- Filesystem contract (parity shell with intellicontext.paths) ---
 export {
-  HEADROOM_CONFIG_DIR_ENV,
-  HEADROOM_WORKSPACE_DIR_ENV,
-  HEADROOM_SAVINGS_PATH_ENV,
-  HEADROOM_TOIN_PATH_ENV,
-  HEADROOM_SUBSCRIPTION_STATE_PATH_ENV,
+  INTELLICONTEXT_CONFIG_DIR_ENV,
+  INTELLICONTEXT_WORKSPACE_DIR_ENV,
+  INTELLICONTEXT_SAVINGS_PATH_ENV,
+  INTELLICONTEXT_TOIN_PATH_ENV,
+  INTELLICONTEXT_SUBSCRIPTION_STATE_PATH_ENV,
   configDir,
   workspaceDir,
   savingsPath,

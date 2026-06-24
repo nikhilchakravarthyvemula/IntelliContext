@@ -1,8 +1,8 @@
 """Layer-1 savings capture: per-task header parsing + run-level ``/stats`` reader.
 
-Two attribution surfaces, matching the Headroom proxy's two reporting channels:
+Two attribution surfaces, matching the IntelliContext proxy's two reporting channels:
 
-* **Per-request** — every optimized response carries ``x-headroom-*`` headers
+* **Per-request** — every optimized response carries ``x-intellicontext-*`` headers
   (``-tokens-before``/``-after``/``-saved``/``-model`` plus conditional ``-transforms``,
   ``-cached``, ``-compression-failed``). :func:`parse_savings_headers` turns those into a
   :class:`~agent_evals.models.TaskSavings`, and :func:`make_response_hook` attaches that
@@ -14,7 +14,7 @@ Two attribution surfaces, matching the Headroom proxy's two reporting channels:
 
 The header names live as module-level constants so they are configured in exactly one place;
 their VALUES are pinned to what the proxy emits (verified against
-``headroom/proxy/handlers/{openai,anthropic}.py``). ``x-headroom-savings-percent`` is
+``intellicontext/proxy/handlers/{openai,anthropic}.py``). ``x-intellicontext-savings-percent`` is
 deliberately NOT read here — it only exists on the batch path, so percent/ratio are DERIVED by
 :meth:`TaskSavings.from_token_counts`.
 """
@@ -33,20 +33,20 @@ from agent_evals.models import Pricing, RunSavings, TaskSavings
 
 logger = get_logger("metrics.savings")
 
-# --- Per-response header names (verified against headroom proxy handlers) -------------------
-# Required token headers — absent => no Headroom optimization happened on this response.
-HEADER_TOKENS_BEFORE = "x-headroom-tokens-before"
-HEADER_TOKENS_AFTER = "x-headroom-tokens-after"
+# --- Per-response header names (verified against intellicontext proxy handlers) -------------------
+# Required token headers — absent => no IntelliContext optimization happened on this response.
+HEADER_TOKENS_BEFORE = "x-intellicontext-tokens-before"
+HEADER_TOKENS_AFTER = "x-intellicontext-tokens-after"
 # Emitted alongside the required headers, but DERIVED here from before/after so we never trust
 # a value we can also compute; kept as a constant for documentation/lookup parity.
-HEADER_TOKENS_SAVED = "x-headroom-tokens-saved"
-HEADER_MODEL = "x-headroom-model"
+HEADER_TOKENS_SAVED = "x-intellicontext-tokens-saved"
+HEADER_MODEL = "x-intellicontext-model"
 # Conditional headers — only present when their condition holds.
-HEADER_TRANSFORMS = "x-headroom-transforms"
-HEADER_CACHED = "x-headroom-cached"
-HEADER_COMPRESSION_FAILED = "x-headroom-compression-failed"
+HEADER_TRANSFORMS = "x-intellicontext-transforms"
+HEADER_CACHED = "x-intellicontext-cached"
+HEADER_COMPRESSION_FAILED = "x-intellicontext-compression-failed"
 
-# String the proxy writes for a true boolean header (e.g. ``x-headroom-cached: "true"``).
+# String the proxy writes for a true boolean header (e.g. ``x-intellicontext-cached: "true"``).
 _HEADER_TRUE = "true"
 # Delimiter the proxy uses to join the transforms list into a single header value.
 _TRANSFORMS_SEP = ","
@@ -98,12 +98,12 @@ def parse_savings_headers(
     pricing: Pricing,
     added_latency_ms: float = 0.0,
 ) -> TaskSavings | None:
-    """Parse the per-response ``x-headroom-*`` headers into a :class:`TaskSavings`.
+    """Parse the per-response ``x-intellicontext-*`` headers into a :class:`TaskSavings`.
 
     Returns ``None`` (never a fabricated zero) when the required token headers are absent —
-    that signals "no Headroom optimization on this response" (e.g. a pass-through / A1 arm, or
+    that signals "no IntelliContext optimization on this response" (e.g. a pass-through / A1 arm, or
     a non-optimized request). ``savings_percent``/``ratio``/``cost_*`` are DERIVED by
-    :meth:`TaskSavings.from_token_counts`; ``x-headroom-savings-percent`` is never read (it is
+    :meth:`TaskSavings.from_token_counts`; ``x-intellicontext-savings-percent`` is never read (it is
     batch-path-only).
     """
 
@@ -119,7 +119,7 @@ def parse_savings_headers(
     except (TypeError, ValueError):
         # The required headers are present but malformed. Fail loud, do not fabricate.
         logger.warning(
-            "malformed headroom token headers; skipping savings capture",
+            "malformed intellicontext token headers; skipping savings capture",
             extra={
                 "fields": {
                     HEADER_TOKENS_BEFORE: raw_before,
@@ -217,10 +217,10 @@ def make_response_hook(
     """Build an ``httpx`` response event-hook that attributes savings to the current task.
 
     Attach via ``httpx.Client(event_hooks={"response": [hook]})`` on the harness client shim.
-    On each response it reads the ``x-headroom-*`` headers; if ``task_id_getter()`` resolves to
+    On each response it reads the ``x-intellicontext-*`` headers; if ``task_id_getter()`` resolves to
     a task id and the headers parse to a :class:`TaskSavings`, the entry is added to ``store``.
     When no task is active (``task_id_getter()`` returns ``None``) or the response carries no
-    Headroom headers, nothing is recorded — savings are never fabricated.
+    IntelliContext headers, nothing is recorded — savings are never fabricated.
     """
 
     def hook(response: httpx.Response) -> None:

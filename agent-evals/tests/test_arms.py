@@ -2,7 +2,7 @@
 
 No real proxy, network, or subprocess: ``asyncio.create_subprocess_exec`` and the httpx ready
 probe are monkeypatched. The single ``@pytest.mark.live`` test opts into a real proxy spawn and
-skips unless ANTHROPIC_API_KEY (or an explicit HEADROOM_LIVE) is present.
+skips unless ANTHROPIC_API_KEY (or an explicit INTELLICONTEXT_LIVE) is present.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import pytest
 
 from agent_evals.arms import (
     ArmHandle,
-    HeadroomArm,
+    IntelliContextArm,
     allocate_port,
     build_arm_env,
     build_proxy_command,
@@ -35,7 +35,7 @@ def _settings(**overrides: object) -> Settings:
     """Settings with a deterministic, narrow proxy config for tests."""
 
     proxy = ProxyLaunchConfig(
-        headroom_cmd=["headroom", "proxy"],
+        intellicontext_cmd=["intellicontext", "proxy"],
         port_range_start=18800,
         port_range_end=18810,
         readyz_path="/readyz",
@@ -104,7 +104,7 @@ def test_build_proxy_command_a1_passthrough() -> None:
 
     spec = _spec(ArmName.A1_PASSTHROUGH, Provider.ANTHROPIC, proxy_mode=ProxyMode.OFF)
     assert build_proxy_command(spec, _settings(), port=18801) == [
-        "headroom",
+        "intellicontext",
         "proxy",
         "--port",
         "18801",
@@ -115,9 +115,9 @@ def test_build_proxy_command_a1_passthrough() -> None:
 def test_build_proxy_command_b_token() -> None:
     """B TOKEN mode -> --mode token, exact argv."""
 
-    spec = _spec(ArmName.B_HEADROOM, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
+    spec = _spec(ArmName.B_INTELLICONTEXT, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
     assert build_proxy_command(spec, _settings(), port=18802) == [
-        "headroom",
+        "intellicontext",
         "proxy",
         "--port",
         "18802",
@@ -136,7 +136,7 @@ def test_build_proxy_command_ablation_appends_flags() -> None:
         proxy_flags=["--disable-kompress", "--no-read-lifecycle"],
     )
     assert build_proxy_command(spec, _settings(), port=18803) == [
-        "headroom",
+        "intellicontext",
         "proxy",
         "--port",
         "18803",
@@ -151,9 +151,9 @@ def test_build_proxy_command_honors_custom_cmd() -> None:
     """The command head is taken from settings, not hardcoded."""
 
     settings = _settings()
-    settings.proxy.headroom_cmd = ["python", "-m", "headroom", "proxy"]
+    settings.proxy.intellicontext_cmd = ["python", "-m", "intellicontext", "proxy"]
     spec = _spec(ArmName.A1_PASSTHROUGH, Provider.ANTHROPIC, proxy_mode=ProxyMode.OFF)
-    assert build_proxy_command(spec, settings, port=99)[:4] == ["python", "-m", "headroom", "proxy"]
+    assert build_proxy_command(spec, settings, port=99)[:4] == ["python", "-m", "intellicontext", "proxy"]
 
 
 # --------------------------------------------------------------------------------------------
@@ -164,7 +164,7 @@ def test_build_proxy_command_honors_custom_cmd() -> None:
 def test_build_arm_env_anthropic_no_v1_suffix() -> None:
     """Anthropic: ANTHROPIC_BASE_URL set to the root, no /v1 appended."""
 
-    spec = _spec(ArmName.B_HEADROOM, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
+    spec = _spec(ArmName.B_INTELLICONTEXT, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
     env = build_arm_env(spec, _settings(), "http://127.0.0.1:18800")
     assert env == {"ANTHROPIC_BASE_URL": "http://127.0.0.1:18800"}
 
@@ -172,7 +172,7 @@ def test_build_arm_env_anthropic_no_v1_suffix() -> None:
 def test_build_arm_env_openai_appends_v1() -> None:
     """OpenAI: both OPENAI_BASE_URL and OPENAI_API_BASE set, /v1 appended once."""
 
-    spec = _spec(ArmName.B_HEADROOM, Provider.OPENAI, proxy_mode=ProxyMode.TOKEN)
+    spec = _spec(ArmName.B_INTELLICONTEXT, Provider.OPENAI, proxy_mode=ProxyMode.TOKEN)
     env = build_arm_env(spec, _settings(), "http://127.0.0.1:18800")
     assert env == {
         "OPENAI_BASE_URL": "http://127.0.0.1:18800/v1",
@@ -247,7 +247,7 @@ def test_arm_handle_satisfies_protocol() -> None:
 
 
 # --------------------------------------------------------------------------------------------
-# HeadroomArm.__aenter__ / __aexit__
+# IntelliContextArm.__aenter__ / __aexit__
 # --------------------------------------------------------------------------------------------
 
 
@@ -265,7 +265,7 @@ async def test_aenter_a0_spawns_no_subprocess(
 
     settings = _settings(anthropic_base_url="https://api.anthropic.com")
     spec = _spec(ArmName.A0_DIRECT, Provider.ANTHROPIC, proxy_mode=None)
-    arm = HeadroomArm(spec, settings, tmp_path)
+    arm = IntelliContextArm(spec, settings, tmp_path)
 
     async with arm as handle:
         assert handle.base_url == "https://api.anthropic.com"
@@ -305,8 +305,8 @@ async def test_aenter_b_spawns_and_becomes_ready(
     monkeypatch.setattr(httpx, "AsyncClient", lambda *a, **k: _ReadyClient())
 
     settings = _settings()
-    spec = _spec(ArmName.B_HEADROOM, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
-    arm = HeadroomArm(spec, settings, tmp_path)
+    spec = _spec(ArmName.B_INTELLICONTEXT, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
+    arm = IntelliContextArm(spec, settings, tmp_path)
 
     async with arm as handle:
         assert handle.base_url.startswith("http://127.0.0.1:")
@@ -351,8 +351,8 @@ async def test_aenter_b_readyz_timeout_raises(
     monkeypatch.setattr(httpx, "AsyncClient", lambda *a, **k: _NeverReadyClient())
 
     settings = _settings()
-    spec = _spec(ArmName.B_HEADROOM, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
-    arm = HeadroomArm(spec, settings, tmp_path)
+    spec = _spec(ArmName.B_INTELLICONTEXT, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
+    arm = IntelliContextArm(spec, settings, tmp_path)
 
     with pytest.raises(RuntimeError, match="did not become ready"):
         await arm.__aenter__()
@@ -390,8 +390,8 @@ async def test_aenter_b_process_exits_early_raises(
     monkeypatch.setattr(httpx, "AsyncClient", lambda *a, **k: _NeverGetsCalledClient())
 
     settings = _settings()
-    spec = _spec(ArmName.B_HEADROOM, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
-    arm = HeadroomArm(spec, settings, tmp_path)
+    spec = _spec(ArmName.B_INTELLICONTEXT, Provider.ANTHROPIC, proxy_mode=ProxyMode.TOKEN)
+    arm = IntelliContextArm(spec, settings, tmp_path)
 
     with pytest.raises(RuntimeError, match="exited with code 1"):
         await arm.__aenter__()
@@ -402,36 +402,36 @@ async def test_aexit_idempotent_for_a0(tmp_path: Path) -> None:
 
     settings = _settings()
     spec = _spec(ArmName.A0_DIRECT, Provider.OPENAI, proxy_mode=None)
-    arm = HeadroomArm(spec, settings, tmp_path)
+    arm = IntelliContextArm(spec, settings, tmp_path)
     await arm.__aenter__()
     await arm.__aexit__(None, None, None)
     await arm.__aexit__(None, None, None)  # second call is a no-op
 
 
-def test_headroom_arm_satisfies_protocol(tmp_path: Path) -> None:
+def test_intellicontext_arm_satisfies_protocol(tmp_path: Path) -> None:
     spec = _spec(ArmName.A0_DIRECT, Provider.ANTHROPIC, proxy_mode=None)
-    arm = HeadroomArm(spec, _settings(), tmp_path)
+    arm = IntelliContextArm(spec, _settings(), tmp_path)
     assert isinstance(arm, ArmProto)
 
 
 # --------------------------------------------------------------------------------------------
-# Live test (opt-in): spawn a real headroom proxy in passthrough and hit /readyz.
+# Live test (opt-in): spawn a real intellicontext proxy in passthrough and hit /readyz.
 # --------------------------------------------------------------------------------------------
 
 
 @pytest.mark.live
 @pytest.mark.skipif(
-    not os.environ.get("ANTHROPIC_API_KEY") and not os.environ.get("HEADROOM_LIVE"),
-    reason="requires ANTHROPIC_API_KEY (or HEADROOM_LIVE=1) and an installed headroom",
+    not os.environ.get("ANTHROPIC_API_KEY") and not os.environ.get("INTELLICONTEXT_LIVE"),
+    reason="requires ANTHROPIC_API_KEY (or INTELLICONTEXT_LIVE=1) and an installed intellicontext",
 )
 async def test_live_real_proxy_readyz(tmp_path: Path) -> None:
-    """Spawn `headroom proxy --no-optimize`, confirm /readyz, then tear down."""
+    """Spawn `intellicontext proxy --no-optimize`, confirm /readyz, then tear down."""
 
     settings = _settings(anthropic_base_url="https://api.anthropic.com")
     settings.proxy.readyz_timeout_s = 60.0
     settings.proxy.poll_interval_s = 0.5
     spec = _spec(ArmName.A1_PASSTHROUGH, Provider.ANTHROPIC, proxy_mode=ProxyMode.OFF)
-    arm = HeadroomArm(spec, settings, tmp_path)
+    arm = IntelliContextArm(spec, settings, tmp_path)
 
     async with arm as handle:
         assert handle.base_url.startswith("http://127.0.0.1:")

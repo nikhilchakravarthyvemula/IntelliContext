@@ -87,9 +87,9 @@ def test_parse_headers_missing_token_headers_returns_none(pricing: Pricing) -> N
 
 def test_parse_headers_mixed_case_keys(pricing: Pricing) -> None:
     headers = {
-        "X-Headroom-Tokens-Before": "800",
-        "X-HEADROOM-TOKENS-AFTER": "200",
-        "X-Headroom-Cached": "TRUE",
+        "X-IntelliContext-Tokens-Before": "800",
+        "X-INTELLICONTEXT-TOKENS-AFTER": "200",
+        "X-IntelliContext-Cached": "TRUE",
     }
     s = parse_savings_headers(headers, pricing)
 
@@ -217,7 +217,7 @@ def test_response_hook_noop_when_no_active_task(pricing: Pricing) -> None:
     assert store.task_ids() == []
 
 
-def test_response_hook_noop_when_no_headroom_headers(pricing: Pricing) -> None:
+def test_response_hook_noop_when_no_intellicontext_headers(pricing: Pricing) -> None:
     store = SavingsStore()
     hook = make_response_hook(store, lambda: "task-9", pricing)
 

@@ -13,8 +13,8 @@ Tests covering:
 
 import json
 
-from headroom.config import ReadLifecycleConfig
-from headroom.transforms.read_lifecycle import (
+from intellicontext.config import ReadLifecycleConfig
+from intellicontext.transforms.read_lifecycle import (
     ReadLifecycleManager,
 )
 

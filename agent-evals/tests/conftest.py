@@ -29,9 +29,9 @@ def three_arms() -> list[ArmSpec]:
             label="passthrough",
         ),
         ArmSpec(
-            name=ArmName.B_HEADROOM,
+            name=ArmName.B_INTELLICONTEXT,
             provider=Provider.ANTHROPIC,
             proxy_mode=ProxyMode.TOKEN,
-            label="headroom",
+            label="intellicontext",
         ),
     ]

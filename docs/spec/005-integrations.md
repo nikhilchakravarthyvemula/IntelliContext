@@ -4,13 +4,13 @@
 
 ## Supported Agents
 
-### Claude (`headroom/learn/plugins/claude/`)
+### Claude (`intellicontext/learn/plugins/claude/`)
 
 **Plugin:** `ClaudeLearnPlugin`
 
 **Capabilities:**
 - Session branch comparison
-- Token headroom mode detection
+- Token intellicontext mode detection
 - Tool use tracking
 - Multi-modal support (images)
 
@@ -44,12 +44,12 @@ class ClaudeLearnPlugin(LearnPlugin, ConversationScanner):
 
 **Configuration:**
 ```bash
-HEADROOM_LEARN_CLI=claude
+INTELLICONTEXT_LEARN_CLI=claude
 ```
 
 ---
 
-### Codex (OpenAI) (`headroom/learn/plugins/codex/`)
+### Codex (OpenAI) (`intellicontext/learn/plugins/codex/`)
 
 **Plugin:** `CodexLearnPlugin`
 
@@ -84,12 +84,12 @@ class CodexLearnPlugin(LearnPlugin, ConversationScanner):
 
 **Configuration:**
 ```bash
-HEADROOM_LEARN_CLI=codex
+INTELLICONTEXT_LEARN_CLI=codex
 ```
 
 ---
 
-### Gemini (Google) (`headroom/learn/plugins/gemini/`)
+### Gemini (Google) (`intellicontext/learn/plugins/gemini/`)
 
 **Plugin:** `GeminiLearnPlugin`
 
@@ -124,14 +124,14 @@ class GeminiLearnPlugin(LearnPlugin, ConversationScanner):
 
 **Configuration:**
 ```bash
-HEADROOM_LEARN_CLI=gemini
+INTELLICONTEXT_LEARN_CLI=gemini
 ```
 
 ---
 
 ## Integration Points
 
-### LiteLLM Callback (`headroom/integrations/litellm_callback.py`)
+### LiteLLM Callback (`intellicontext/integrations/litellm_callback.py`)
 
 LiteLLM proxy callback for integrating with LiteLLM-based setups.
 
@@ -140,10 +140,10 @@ LiteLLM proxy callback for integrating with LiteLLM-based setups.
 class LiteLLMCallback:
     def __init__(
         self,
-        headroom_url: str = "http://localhost:8787",
+        intellicontext_url: str = "http://localhost:8787",
         api_key: str | None = None,
     ) -> None:
-        self.headroom_url = headroom_url
+        self.intellicontext_url = intellicontext_url
         self.api_key = api_key
     
     def on_completion(self, completion_response: dict) -> dict:
@@ -157,29 +157,29 @@ class LiteLLMCallback:
 
 **Usage:**
 ```python
-from headroom.integrations import LiteLLMCallback
+from intellicontext.integrations import LiteLLMCallback
 
-callback = LiteLLMCallback(headroom_url="http://localhost:8787")
+callback = LiteLLMCallback(intellicontext_url="http://localhost:8787")
 # Register with LiteLLM proxy
 ```
 
 ---
 
-### ASGI Middleware (`headroom/integrations/asgi.py`)
+### ASGI Middleware (`intellicontext/integrations/asgi.py`)
 
 ASGI-compatible middleware for Python web frameworks (FastAPI, Starlette, etc.).
 
-**`HeadroomMiddleware` class:**
+**`IntelliContextMiddleware` class:**
 ```python
-class HeadroomMiddleware:
+class IntelliContextMiddleware:
     def __init__(
         self,
         app: ASGIApplication,
-        headroom_url: str = "http://localhost:8787",
+        intellicontext_url: str = "http://localhost:8787",
         mode: ProxyMode = ProxyMode.COMPRESS,
     ) -> None:
         self.app = app
-        self.headroom_url = headroom_url
+        self.intellicontext_url = intellicontext_url
         self.mode = mode
     
     async def __call__(
@@ -194,30 +194,30 @@ class HeadroomMiddleware:
 
 **Usage:**
 ```python
-from headroom.integrations import HeadroomMiddleware
+from intellicontext.integrations import IntelliContextMiddleware
 from fastapi import FastAPI
 
 app = FastAPI()
 app.add_middleware(
-    HeadroomMiddleware,
-    headroom_url="http://localhost:8787",
+    IntelliContextMiddleware,
+    intellicontext_url="http://localhost:8787",
     mode=ProxyMode.COMPRESS,
 )
 ```
 
 ---
 
-### MCP integration helpers (`headroom/integrations/mcp/server.py`)
+### MCP integration helpers (`intellicontext/integrations/mcp/server.py`)
 
 Helpers for MCP-aware host applications and custom wrappers. This module does
-not currently ship a standalone `HeadroomMCPProxy` server implementation.
+not currently ship a standalone `IntelliContextMCPProxy` server implementation.
 
-**`HeadroomMCPCompressor` class:**
+**`IntelliContextMCPCompressor` class:**
 ```python
-class HeadroomMCPCompressor:
+class IntelliContextMCPCompressor:
     def __init__(
         self,
-        config: HeadroomConfig | None = None,
+        config: IntelliContextConfig | None = None,
         profiles: list[MCPToolProfile] | None = None,
         token_counter: Callable[[str], int] | None = None,
     ) -> None:
@@ -236,42 +236,42 @@ class HeadroomMCPCompressor:
 
 **Companion helpers:**
 - `compress_tool_result(...)` — standalone helper for host applications
-- `HeadroomMCPClientWrapper` — wraps an MCP client and compresses tool results
-- `create_headroom_mcp_proxy(...)` — returns config for a custom wrapper/proxy
+- `IntelliContextMCPClientWrapper` — wraps an MCP client and compresses tool results
+- `create_intellicontext_mcp_proxy(...)` — returns config for a custom wrapper/proxy
 
 **Ready-to-run MCP tools server:**
 ```bash
-headroom mcp serve
+intellicontext mcp serve
 ```
 
 ---
 
-### Strands (`headroom/integrations/strands/`)
+### Strands (`intellicontext/integrations/strands/`)
 
 Strands framework integration.
 
 **Usage:**
 ```python
-from headroom.integrations.strands import HeadroomStrandsPlugin
+from intellicontext.integrations.strands import IntelliContextStrandsPlugin
 
-plugin = HeadroomStrandsPlugin()
+plugin = IntelliContextStrandsPlugin()
 ```
 
 ---
 
-### LangChain (`headroom/integrations/langchain/`)
+### LangChain (`intellicontext/integrations/langchain/`)
 
 LangChain callback handler integration.
 
-**`HeadroomLangChainCallback` class:**
+**`IntelliContextLangChainCallback` class:**
 ```python
-class HeadroomLangChainCallback(BaseCallbackHandler):
+class IntelliContextLangChainCallback(BaseCallbackHandler):
     def __init__(
         self,
-        headroom_url: str = "http://localhost:8787",
+        intellicontext_url: str = "http://localhost:8787",
         api_key: str | None = None,
     ) -> None:
-        self.headroom_url = headroom_url
+        self.intellicontext_url = intellicontext_url
         self.api_key = api_key
     
     async def on_llm_start(self, serialized, prompts, **kwargs) -> None:
@@ -283,9 +283,9 @@ class HeadroomLangChainCallback(BaseCallbackHandler):
 
 **Usage:**
 ```python
-from langchain.callbacks import HeadroomLangChainCallback
+from langchain.callbacks import IntelliContextLangChainCallback
 
-callback = HeadroomLangChainCallback()
+callback = IntelliContextLangChainCallback()
 # Pass to LangChain chain
 ```
 
@@ -297,8 +297,8 @@ All learn plugins must implement the `LearnPlugin` interface:
 
 ```python
 from abc import ABC, abstractmethod
-from headroom.learn.base import ConversationScanner, ContextWriter
-from headroom.learn.models import ProjectInfo, SessionData
+from intellicontext.learn.base import ConversationScanner, ContextWriter
+from intellicontext.learn.models import ProjectInfo, SessionData
 
 class LearnPlugin(ConversationScanner):
     """A self-contained learn plugin for a single coding agent."""
@@ -342,7 +342,7 @@ class LearnPlugin(ConversationScanner):
 plugin = MyAgentPlugin()
 ```
 
-Plugins are auto-discovered from `headroom.learn.plugins.*` or via `headroom.learn_plugin` entry points.
+Plugins are auto-discovered from `intellicontext.learn.plugins.*` or via `intellicontext.learn_plugin` entry points.
 
 ---
 

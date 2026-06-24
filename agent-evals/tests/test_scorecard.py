@@ -49,7 +49,7 @@ def results(pricing: Pricing) -> list[TaskResult]:
             TaskResult(task_id=task, arm=ArmName.A1_PASSTHROUGH, run_index=run, resolved=resolved)
         )
 
-    # B_HEADROOM — with savings; latency 10ms each so mean_added_latency_ms == 10.0.
+    # B_INTELLICONTEXT — with savings; latency 10ms each so mean_added_latency_ms == 10.0.
     b_cells = [
         ("t1", 0, True, 1000, 500),
         ("t1", 1, True, 1000, 500),
@@ -63,7 +63,7 @@ def results(pricing: Pricing) -> list[TaskResult]:
         out.append(
             TaskResult(
                 task_id=task,
-                arm=ArmName.B_HEADROOM,
+                arm=ArmName.B_INTELLICONTEXT,
                 run_index=run,
                 resolved=resolved,
                 savings=sv,
@@ -84,19 +84,19 @@ def test_resolved_rates_per_arm(results: list[TaskResult]) -> None:
     sc = build_scorecard(results, experiment_id="exp-1")
     assert _arm(sc, ArmName.A0_DIRECT).resolved_rate == pytest.approx(0.75)
     assert _arm(sc, ArmName.A1_PASSTHROUGH).resolved_rate == pytest.approx(0.25)
-    assert _arm(sc, ArmName.B_HEADROOM).resolved_rate == pytest.approx(0.75)
+    assert _arm(sc, ArmName.B_INTELLICONTEXT).resolved_rate == pytest.approx(0.75)
 
 
 def test_cell_and_task_counts(results: list[TaskResult]) -> None:
     sc = build_scorecard(results, experiment_id="exp-1")
-    b = _arm(sc, ArmName.B_HEADROOM)
+    b = _arm(sc, ArmName.B_INTELLICONTEXT)
     assert b.n_cells == 4
     assert b.n_tasks == 2
 
 
 def test_median_savings_percent_b_arm(results: list[TaskResult]) -> None:
     sc = build_scorecard(results, experiment_id="exp-1")
-    b = _arm(sc, ArmName.B_HEADROOM)
+    b = _arm(sc, ArmName.B_INTELLICONTEXT)
     # savings_percent across B cells = {50, 50, 60, 40} -> median 50.0
     assert b.median_savings_percent == pytest.approx(50.0)
     assert b.median_tokens_before == pytest.approx(1000.0)
@@ -136,7 +136,7 @@ def test_accuracy_delta_none_when_b_missing(pricing: Pricing) -> None:
 
 def test_accuracy_delta_none_when_a1_missing(pricing: Pricing) -> None:
     only_treatment = [
-        TaskResult(task_id="t1", arm=ArmName.B_HEADROOM, run_index=0, resolved=True),
+        TaskResult(task_id="t1", arm=ArmName.B_INTELLICONTEXT, run_index=0, resolved=True),
     ]
     sc = build_scorecard(only_treatment, experiment_id="exp-3")
     assert sc.accuracy_delta_b_vs_a1 is None
@@ -146,7 +146,7 @@ def test_arms_emitted_in_declaration_order(results: list[TaskResult]) -> None:
     # Shuffle the input; output must still be canonical ArmName order.
     sc = build_scorecard(list(reversed(results)), experiment_id="exp-1")
     emitted = [s.arm for s in sc.arms]
-    assert emitted == [ArmName.A0_DIRECT, ArmName.A1_PASSTHROUGH, ArmName.B_HEADROOM]
+    assert emitted == [ArmName.A0_DIRECT, ArmName.A1_PASSTHROUGH, ArmName.B_INTELLICONTEXT]
 
 
 def test_empty_results_is_safe() -> None:
@@ -161,7 +161,7 @@ def test_render_scorecard_returns_text(results: list[TaskResult]) -> None:
     assert isinstance(text, str)
     assert text.strip()
     # Every arm's label appears in the rendered table.
-    for arm in (ArmName.A0_DIRECT, ArmName.A1_PASSTHROUGH, ArmName.B_HEADROOM):
+    for arm in (ArmName.A0_DIRECT, ArmName.A1_PASSTHROUGH, ArmName.B_INTELLICONTEXT):
         assert arm.value in text
     # Headline lines: stats note + savings note + the naive delta in pp.
     assert sc.stats_note in text

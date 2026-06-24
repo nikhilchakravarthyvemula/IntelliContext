@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from headroom.install.models import ConfigScope, InstallPreset, ProviderSelectionMode, ToolTarget
-from headroom.install.planner import build_manifest, resolve_targets
+from intellicontext.install.models import ConfigScope, InstallPreset, ProviderSelectionMode, ToolTarget
+from intellicontext.install.planner import build_manifest, resolve_targets
 
 
 def test_resolve_targets_auto_falls_back_when_detection_empty(monkeypatch) -> None:
-    monkeypatch.setattr("headroom.install.planner.detect_targets", lambda: [])
+    monkeypatch.setattr("intellicontext.install.planner.detect_targets", lambda: [])
 
     targets = resolve_targets(ProviderSelectionMode.AUTO.value, [])
 
@@ -31,14 +31,14 @@ def test_build_manifest_for_persistent_docker_sets_expected_defaults() -> None:
         proxy_mode="token",
         memory_enabled=True,
         telemetry_enabled=False,
-        image="ghcr.io/chopratejas/headroom:latest",
+        image="ghcr.io/chopratejas/intellicontext:latest",
     )
 
     assert manifest.supervisor_kind == "none"
     assert manifest.runtime_kind == "docker"
     assert manifest.health_url == "http://127.0.0.1:8787/readyz"
-    assert manifest.base_env["HEADROOM_PORT"] == "8787"
-    assert manifest.base_env["HEADROOM_TELEMETRY"] == "off"
+    assert manifest.base_env["INTELLICONTEXT_PORT"] == "8787"
+    assert manifest.base_env["INTELLICONTEXT_TELEMETRY"] == "off"
     assert "--no-telemetry" in manifest.proxy_args
     assert manifest.tool_envs["claude"]["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:8787"
     assert manifest.tool_envs["copilot"]["COPILOT_PROVIDER_TYPE"] == "anthropic"
@@ -60,11 +60,11 @@ def test_build_manifest_uses_provider_slice_env_builders_for_all_supported_targe
         proxy_mode="token",
         memory_enabled=False,
         telemetry_enabled=True,
-        image="ghcr.io/chopratejas/headroom:latest",
+        image="ghcr.io/chopratejas/intellicontext:latest",
     )
 
     # telemetry_enabled=True must write the explicit opt-in value + flag.
-    assert manifest.base_env["HEADROOM_TELEMETRY"] == "on"
+    assert manifest.base_env["INTELLICONTEXT_TELEMETRY"] == "on"
     assert "--telemetry" in manifest.proxy_args
     assert manifest.tool_envs["claude"]["ANTHROPIC_BASE_URL"] == "http://127.0.0.1:9999"
     assert manifest.tool_envs["codex"]["OPENAI_BASE_URL"] == "http://127.0.0.1:9999/v1"
@@ -84,7 +84,7 @@ def test_build_manifest_uses_provider_slice_env_builders_for_all_supported_targe
 
 
 def test_resolve_targets_provider_scope_auto_excludes_copilot(monkeypatch) -> None:
-    monkeypatch.setattr("headroom.install.planner.detect_targets", lambda: [])
+    monkeypatch.setattr("intellicontext.install.planner.detect_targets", lambda: [])
 
     targets = resolve_targets(
         ProviderSelectionMode.AUTO.value,

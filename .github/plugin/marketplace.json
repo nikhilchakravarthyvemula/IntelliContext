@@ -1,26 +1,26 @@
 {
-  "name": "headroom-marketplace",
+  "name": "intellicontext-marketplace",
   "owner": {
-    "name": "Headroom Contributors"
+    "name": "IntelliContext Contributors"
   },
   "metadata": {
-    "description": "Headroom marketplace for Claude Code and GitHub Copilot CLI plugins.",
+    "description": "IntelliContext marketplace for Claude Code and GitHub Copilot CLI plugins.",
     "version": "0.22.3"
   },
   "plugins": [
     {
-      "name": "headroom",
-      "source": "./plugins/headroom-agent-hooks",
-      "description": "Headroom startup hooks for Claude Code and GitHub Copilot CLI.",
+      "name": "intellicontext",
+      "source": "./plugins/intellicontext-agent-hooks",
+      "description": "IntelliContext startup hooks for Claude Code and GitHub Copilot CLI.",
       "version": "0.22.3",
       "author": {
-        "name": "Headroom Contributors",
-        "url": "https://github.com/chopratejas/headroom"
+        "name": "IntelliContext Contributors",
+        "url": "https://github.com/chopratejas/intellicontext"
       },
-      "homepage": "https://github.com/chopratejas/headroom",
-      "repository": "https://github.com/chopratejas/headroom",
+      "homepage": "https://github.com/chopratejas/intellicontext",
+      "repository": "https://github.com/chopratejas/intellicontext",
       "keywords": [
-        "headroom",
+        "intellicontext",
         "hooks",
         "claude-code",
         "copilot-cli"

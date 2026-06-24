@@ -3,21 +3,21 @@ export {
   DEFAULT_MODELS,
   buildOpencodeConfigContent,
   buildOpencodeConfigContentJson,
-  createHeadroomProvider,
+  createIntelliContextProvider,
 } from "./provider.js";
 export type {
-  HeadroomModelMapping,
-  HeadroomProvider,
-  HeadroomProviderOptions,
+  IntelliContextModelMapping,
+  IntelliContextProvider,
+  IntelliContextProviderOptions,
 } from "./provider.js";
 export {
-  compressWithHeadroom,
-  createHeadroomRetrieveTool,
+  compressWithIntelliContext,
+  createIntelliContextRetrieveTool,
   getDefaultProxyUrl,
   setDefaultProxyUrl,
 } from "./retrieve.js";
 export type { RetrieveToolConfig } from "./retrieve.js";
-export { HeadroomPlugin, default } from "./plugin.js";
-export type { HeadroomOpenCodePluginOptions } from "./plugin.js";
+export { IntelliContextPlugin, default } from "./plugin.js";
+export type { IntelliContextOpenCodePluginOptions } from "./plugin.js";
 
-export { installHeadroomTransport } from "./transport.js";
+export { installIntelliContextTransport } from "./transport.js";

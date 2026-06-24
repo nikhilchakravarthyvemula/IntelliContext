@@ -13,11 +13,11 @@ import time
 
 import pytest
 
-from headroom.cache.compression_store import (
+from intellicontext.cache.compression_store import (
     get_compression_store,
     reset_compression_store,
 )
-from headroom.ccr.context_tracker import (
+from intellicontext.ccr.context_tracker import (
     CompressedContext,
     ContextTracker,
     ContextTrackerConfig,

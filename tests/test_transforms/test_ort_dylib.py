@@ -1,8 +1,8 @@
-"""Tests for headroom._ort — the Windows ORT_DYLIB_PATH auto-pin.
+"""Tests for intellicontext._ort — the Windows ORT_DYLIB_PATH auto-pin.
 
 The resolver guards the Rust core against the Windows DLL search picking
 up the Windows ML System32 onnxruntime.dll (deadlocks ort session init on
-Win11 24H2+, see headroom/_ort.py). The platform gate is monkeypatched so
+Win11 24H2+, see intellicontext/_ort.py). The platform gate is monkeypatched so
 the full logic runs on any CI OS.
 """
 
@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import headroom._ort as _ort
+import intellicontext._ort as _ort
 
 
 @pytest.fixture(autouse=True)

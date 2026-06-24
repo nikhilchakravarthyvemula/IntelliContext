@@ -38,7 +38,7 @@ def build_manifest(
     benchmark_ref: str,
     harness: str,
     harness_version: str,
-    headroom_repo_path: str,
+    intellicontext_repo_path: str,
     agent_evals_repo_path: str,
     auth_mode: str = "payg",
     temperature: float = 0.0,
@@ -51,7 +51,7 @@ def build_manifest(
     return RunManifest(
         experiment_id=experiment_id,
         created_at=now,
-        headroom_git_sha=git_sha(headroom_repo_path),
+        intellicontext_git_sha=git_sha(intellicontext_repo_path),
         agent_evals_git_sha=git_sha(agent_evals_repo_path),
         model_snapshot=settings.model_snapshot,
         provider=settings.provider,

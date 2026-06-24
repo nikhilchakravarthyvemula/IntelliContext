@@ -1,23 +1,23 @@
 # agent-evals
 
-End-to-end accuracy A/B framework for **Headroom**: run trusted coding-agent benchmarks
-**WITH vs WITHOUT** Headroom's context-compression proxy and produce a statistically
+End-to-end accuracy A/B framework for **IntelliContext**: run trusted coding-agent benchmarks
+**WITH vs WITHOUT** IntelliContext's context-compression proxy and produce a statistically
 defensible verdict — *does compression preserve what the agent can solve, and how much
 does it save?*
 
-This is a self-contained nested project inside the `headroom` repo. It consumes Headroom
-only as the system-under-test (via `base_url`); it is **not** part of the `headroom-ai`
-wheel and is **not** wired into headroom's `make ci-precheck`.
+This is a self-contained nested project inside the `intellicontext` repo. It consumes IntelliContext
+only as the system-under-test (via `base_url`); it is **not** part of the `intellicontext-ai`
+wheel and is **not** wired into intellicontext's `make ci-precheck`.
 
 ## The clean A/B (why a proxy helps)
 
-Headroom sits in the request path, so the only variable between arms is `base_url`:
+IntelliContext sits in the request path, so the only variable between arms is `base_url`:
 
-| Arm | base_url | Headroom mode | Isolates |
+| Arm | base_url | IntelliContext mode | Isolates |
 |-----|----------|---------------|----------|
 | `A0_DIRECT` | provider API | none | native agent score |
 | `A1_PASSTHROUGH` | `localhost:N` | `--no-optimize` | proxy-hop cost only |
-| `B_HEADROOM` | `localhost:M` | `--mode token` | compression cost (vs A1) |
+| `B_INTELLICONTEXT` | `localhost:M` | `--mode token` | compression cost (vs A1) |
 
 Headline accuracy claim = **B vs A1**. `A1 vs A0` is the transparency sanity check (≈0).
 

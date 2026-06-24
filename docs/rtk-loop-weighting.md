@@ -1,13 +1,13 @@
-# Loop weighting in Headroom Learn + RTK-loop eval
+# Loop weighting in IntelliContext Learn + RTK-loop eval
 
 **Status:** proposed (branch `purva/rtk-loop-evals`).
 **Context:** Tejas asked for (1) an eval that reproduces the RTK loop, runs it
-through Headroom Learn, and checks the generated rule prevents re-triggering,
-and (2) a change so Headroom Learn gives loops more weight.
+through IntelliContext Learn, and checks the generated rule prevents re-triggering,
+and (2) a change so IntelliContext Learn gives loops more weight.
 
 ## The gap
 
-Before this change, `headroom learn` ranked every recommendation by a single
+Before this change, `intellicontext learn` ranked every recommendation by a single
 LLM-guessed `estimated_tokens_saved`, with a flat hardcoded `confidence`
 (`0.9`/`0.7`). It had **no notion of a loop**. Two consequences:
 
@@ -24,7 +24,7 @@ LLM-guessed `estimated_tokens_saved`, with a flat hardcoded `confidence`
 
 ## The change
 
-A new module `headroom/learn/loops.py`:
+A new module `intellicontext/learn/loops.py`:
 
 - **`detect_loops(sessions)`** groups tool calls within a session by a
   *canonical signature* that collapses RTK re-fetch variants (it strips
@@ -75,7 +75,7 @@ test_rtk_loop_eval.py`). Two phases:
   honored, the loop does not re-trigger.
 
 Runs deterministically in CI (stubbed analyzer LLM) and against a real LLM with
-`--real` — via an API key or an installed CLI backend (`HEADROOM_LEARN_CLI=claude`).
+`--real` — via an API key or an installed CLI backend (`INTELLICONTEXT_LEARN_CLI=claude`).
 
 ```
 $ python benchmarks/rtk_loop_learn_eval.py

@@ -20,12 +20,12 @@ def test_build_manifest_is_deterministic(three_arms: list[ArmSpec]) -> None:
         benchmark_ref="exercism@abc123",
         harness="aider",
         harness_version="0.50.0",
-        headroom_repo_path="/nonexistent-repo",
+        intellicontext_repo_path="/nonexistent-repo",
         agent_evals_repo_path="/nonexistent-repo",
     )
     assert m.experiment_id == "aider_polyglot-20260615T093000Z"
     # git_sha falls back to "unknown" for a non-repo path rather than raising.
-    assert m.headroom_git_sha == "unknown"
+    assert m.intellicontext_git_sha == "unknown"
     assert len(m.arms) == 3
     # seeds default to range(k_runs) when not supplied.
     assert m.seeds == list(range(settings.stats.k_runs))
@@ -43,7 +43,7 @@ def test_manifest_json_roundtrip(three_arms: list[ArmSpec]) -> None:
         benchmark_ref="verified@v1",
         harness="openhands",
         harness_version="0.1.0",
-        headroom_repo_path=".",
+        intellicontext_repo_path=".",
         agent_evals_repo_path=".",
     )
     from agent_evals.models import RunManifest

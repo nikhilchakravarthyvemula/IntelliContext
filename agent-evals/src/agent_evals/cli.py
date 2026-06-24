@@ -15,7 +15,7 @@ from .logging import configure_logging
 
 @click.group()
 def main() -> None:
-    """End-to-end accuracy A/B for Headroom (coding-agent benchmarks WITH vs WITHOUT compression)."""
+    """End-to-end accuracy A/B for IntelliContext (coding-agent benchmarks WITH vs WITHOUT compression)."""
 
 
 @main.command()

@@ -4,12 +4,12 @@
 
 ## CLI Surface
 
-### `headroom proxy`
+### `intellicontext proxy`
 
-Start the Headroom proxy server.
+Start the IntelliContext proxy server.
 
 ```bash
-headroom proxy [OPTIONS]
+intellicontext proxy [OPTIONS]
 ```
 
 **Options:**
@@ -32,12 +32,12 @@ headroom proxy [OPTIONS]
 
 ---
 
-### `headroom evals`
+### `intellicontext evals`
 
 Run evaluation suite.
 
 ```bash
-headroom evals [OPTIONS]
+intellicontext evals [OPTIONS]
 ```
 
 **Options:**
@@ -48,12 +48,12 @@ headroom evals [OPTIONS]
 
 ---
 
-### `headroom install`
+### `intellicontext install`
 
 Install agent integrations.
 
 ```bash
-headroom install [OPTIONS]
+intellicontext install [OPTIONS]
 ```
 
 **Options:**
@@ -63,38 +63,38 @@ headroom install [OPTIONS]
 
 ---
 
-### `headroom mcp`
+### `intellicontext mcp`
 
-Manage the Headroom MCP server.
+Manage the IntelliContext MCP server.
 
 ```bash
-headroom mcp [OPTIONS] COMMAND [ARGS]...
+intellicontext mcp [OPTIONS] COMMAND [ARGS]...
 ```
 
 **Commands:**
 - `install` — Install the MCP server into detected coding agents
 - `serve` — Start the stdio MCP server
 - `status` — Check configuration status
-- `uninstall` — Remove Headroom MCP config
+- `uninstall` — Remove IntelliContext MCP config
 
 ---
 
-### `headroom perf`
+### `intellicontext perf`
 
 Run performance tests.
 
 ```bash
-headroom perf [OPTIONS]
+intellicontext perf [OPTIONS]
 ```
 
 ---
 
-### `headroom wrap`
+### `intellicontext wrap`
 
-Wrap a command with Headroom proxy.
+Wrap a command with IntelliContext proxy.
 
 ```bash
-headroom wrap [OPTIONS] -- <command> [args...]
+intellicontext wrap [OPTIONS] -- <command> [args...]
 ```
 
 **Options:**
@@ -113,12 +113,12 @@ headroom wrap [OPTIONS] -- <command> [args...]
 
 ---
 
-### `headroom memory`
+### `intellicontext memory`
 
 Memory system management (requires numpy/hnswlib).
 
 ```bash
-headroom memory [OPTIONS]
+intellicontext memory [OPTIONS]
 ```
 
 **Commands:**
@@ -128,12 +128,12 @@ headroom memory [OPTIONS]
 
 ---
 
-### `headroom learn`
+### `intellicontext learn`
 
 Run learn mode analysis.
 
 ```bash
-headroom learn [OPTIONS]
+intellicontext learn [OPTIONS]
 ```
 
 **Options:**
@@ -148,12 +148,12 @@ headroom learn [OPTIONS]
 
 ---
 
-### `headroom stats`
+### `intellicontext stats`
 
 Show savings statistics.
 
 ```bash
-headroom stats [OPTIONS]
+intellicontext stats [OPTIONS]
 ```
 
 **Options:**
@@ -164,12 +164,12 @@ headroom stats [OPTIONS]
 
 ---
 
-### `headroom config`
+### `intellicontext config`
 
 Manage configuration.
 
 ```bash
-headroom config [COMMAND] [OPTIONS]
+intellicontext config [COMMAND] [OPTIONS]
 ```
 
 **Commands:**
@@ -211,9 +211,9 @@ curl -X POST http://localhost:8787/v1/messages \
 
 **Response headers:**
 ```
-X-Headroom-Savings: 0.35
-X-Headroom-Original-Tokens: 8192
-X-Headroom-Compressed-Tokens: 5325
+X-IntelliContext-Savings: 0.35
+X-IntelliContext-Original-Tokens: 8192
+X-IntelliContext-Compressed-Tokens: 5325
 ```
 
 ---
@@ -224,16 +224,16 @@ X-Headroom-Compressed-Tokens: 5325
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `HEADROOM_MODE` | `token` | Proxy optimization mode (`token` or `cache`) |
-| `HEADROOM_PORT` | `8787` | Proxy port |
-| `HEADROOM_HOST` | `127.0.0.1` | Proxy host |
-| `HEADROOM_WORKERS` | `1` | Uvicorn worker count |
-| `HEADROOM_LIMIT_CONCURRENCY` | `1000` | Maximum concurrent connections before 503 |
-| `HEADROOM_MAX_CONNECTIONS` | `500` | Maximum upstream HTTP connections |
-| `HEADROOM_MAX_KEEPALIVE` | `100` | Maximum upstream keep-alive connections |
-| `HEADROOM_BUDGET` | - | Daily budget limit in USD |
-| `HEADROOM_TELEMETRY` | `off` (opt-in) | Set to `on` to opt in to anonymous telemetry |
-| `HEADROOM_STATELESS` | `false` | Disable filesystem writes |
+| `INTELLICONTEXT_MODE` | `token` | Proxy optimization mode (`token` or `cache`) |
+| `INTELLICONTEXT_PORT` | `8787` | Proxy port |
+| `INTELLICONTEXT_HOST` | `127.0.0.1` | Proxy host |
+| `INTELLICONTEXT_WORKERS` | `1` | Uvicorn worker count |
+| `INTELLICONTEXT_LIMIT_CONCURRENCY` | `1000` | Maximum concurrent connections before 503 |
+| `INTELLICONTEXT_MAX_CONNECTIONS` | `500` | Maximum upstream HTTP connections |
+| `INTELLICONTEXT_MAX_KEEPALIVE` | `100` | Maximum upstream keep-alive connections |
+| `INTELLICONTEXT_BUDGET` | - | Daily budget limit in USD |
+| `INTELLICONTEXT_TELEMETRY` | `off` (opt-in) | Set to `on` to opt in to anonymous telemetry |
+| `INTELLICONTEXT_STATELESS` | `false` | Disable filesystem writes |
 
 ### Provider
 
@@ -248,21 +248,21 @@ X-Headroom-Compressed-Tokens: 5325
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `HEADROOM_TELEMETRY` | `off` (opt-in) | Set to `on` to opt in to telemetry |
-| `HEADROOM_MIN_EVIDENCE` | `5` | Minimum observations before live learning persists a pattern |
-| `HEADROOM_PROXY_EXTENSIONS` | - | Comma-separated proxy extensions to enable |
-| `HEADROOM_STATELESS` | `false` | Disable filesystem writes |
-| `HEADROOM_MODEL_LIMITS` | - | Model limits override as JSON or file path |
+| `INTELLICONTEXT_TELEMETRY` | `off` (opt-in) | Set to `on` to opt in to telemetry |
+| `INTELLICONTEXT_MIN_EVIDENCE` | `5` | Minimum observations before live learning persists a pattern |
+| `INTELLICONTEXT_PROXY_EXTENSIONS` | - | Comma-separated proxy extensions to enable |
+| `INTELLICONTEXT_STATELESS` | `false` | Disable filesystem writes |
+| `INTELLICONTEXT_MODEL_LIMITS` | - | Model limits override as JSON or file path |
 
 ### Compression
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `HEADROOM_MAX_TOKENS` | `4096` | Max tokens per request |
-| `HEADROOM_TARGET_TOKENS` | - | Target tokens after compression |
-| `HEADROOM_OVERLAP_TOKENS` | `512` | Overlap tokens for chunking |
-| `HEADROOM_CONTENT_SENSITIVITY` | `0.5` | Content sensitivity (0-1) |
-| `HEADROOM_PRESERVE_SYSTEM` | `true` | Preserve system messages |
+| `INTELLICONTEXT_MAX_TOKENS` | `4096` | Max tokens per request |
+| `INTELLICONTEXT_TARGET_TOKENS` | - | Target tokens after compression |
+| `INTELLICONTEXT_OVERLAP_TOKENS` | `512` | Overlap tokens for chunking |
+| `INTELLICONTEXT_CONTENT_SENSITIVITY` | `0.5` | Content sensitivity (0-1) |
+| `INTELLICONTEXT_PRESERVE_SYSTEM` | `true` | Preserve system messages |
 
 ---
 
@@ -272,8 +272,8 @@ X-Headroom-Compressed-Tokens: 5325
 
 ```python
 from abc import ABC, abstractmethod
-from headroom.learn.base import ConversationScanner, ContextWriter
-from headroom.learn.models import ProjectInfo, SessionData
+from intellicontext.learn.base import ConversationScanner, ContextWriter
+from intellicontext.learn.models import ProjectInfo, SessionData
 
 class LearnPlugin(ConversationScanner):
     """A self-contained learn plugin for a single coding agent."""
@@ -313,11 +313,11 @@ class LearnPlugin(ConversationScanner):
 
 ### Plugin Registration
 
-Plugins are auto-discovered from `headroom/learn/plugins/` directory.
+Plugins are auto-discovered from `intellicontext/learn/plugins/` directory.
 
 **Manual registration:**
 ```python
-from headroom.learn import plugin_registry
+from intellicontext.learn import plugin_registry
 
 plugin_registry.register(MyPlugin())
 ```
@@ -325,7 +325,7 @@ plugin_registry.register(MyPlugin())
 ### Plugin Config
 
 ```yaml
-# ~/.headroom/config.yaml
+# ~/.intellicontext/config.yaml
 learn:
   enabled: true
   plugins:

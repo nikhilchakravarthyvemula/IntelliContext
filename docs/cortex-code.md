@@ -1,13 +1,13 @@
-# Cortex Code + Headroom — Integration Guide
+# Cortex Code + IntelliContext — Integration Guide
 
-Headroom compresses the context Cortex Code (CoCo) sends to `claude-sonnet-4-6`
+IntelliContext compresses the context Cortex Code (CoCo) sends to `claude-sonnet-4-6`
 before it reaches the Snowflake Cortex inference endpoint. The result is 60–65%
 fewer prompt tokens billed, with the same answers.
 
 ## Benchmark (measured, not estimated)
 
 Token counts are from `usage.prompt_tokens` in the actual Snowflake Cortex API
-response — not headroom's local estimate.
+response — not intellicontext's local estimate.
 
 | Payload | Before | After | Saved |
 |---|---:|---:|---:|
@@ -27,7 +27,7 @@ At 1,000 calls/day: **~$16/day saved**, **~$6,000/year saved**.
 CoCo (cortex CLI)
   │  OPENAI_BASE_URL=http://127.0.0.1:8787/v1
   ▼
-Headroom proxy  (local, your data never leaves your machine)
+IntelliContext proxy  (local, your data never leaves your machine)
   │  SmartCrusher compresses JSON context
   │  CacheAligner stabilises KV-cache prefixes
   ▼
@@ -37,7 +37,7 @@ Snowflake Cortex  /api/v2/cortex/inference:complete
 Response (same answer, fewer billed tokens)
 ```
 
-Headroom's **SmartCrusher** targets the large JSON blobs that CoCo produces:
+IntelliContext's **SmartCrusher** targets the large JSON blobs that CoCo produces:
 `INFORMATION_SCHEMA` query results, `dbt` run-results, Cortex Search payloads,
 and schema introspection output. These are highly repetitive structures that
 compress 60–99% without any loss of information.
@@ -45,14 +45,14 @@ compress 60–99% without any loss of information.
 ## Quick start
 
 ```bash
-pip install "headroom-ai[all]"
-headroom wrap cortex-code          # starts proxy + prints the env var to set
+pip install "intellicontext-ai[all]"
+intellicontext wrap cortex-code          # starts proxy + prints the env var to set
 ```
 
-`headroom wrap cortex-code` starts the local proxy and prints:
+`intellicontext wrap cortex-code` starts the local proxy and prints:
 
 ```
-  Headroom proxy is running. Configure Cortex Code (CoCo):
+  IntelliContext proxy is running. Configure Cortex Code (CoCo):
 
   Set the following environment variable before launching cortex:
     OPENAI_BASE_URL=http://127.0.0.1:8787/v1
@@ -77,7 +77,7 @@ If you prefer to manage the proxy lifecycle yourself:
 
 ```bash
 # Terminal 1 — start the proxy
-headroom proxy --port 8787
+intellicontext proxy --port 8787
 
 # Terminal 2 — launch CoCo through the proxy
 OPENAI_BASE_URL=http://127.0.0.1:8787/v1 cortex
@@ -87,7 +87,7 @@ Point the proxy at your Snowflake Cortex endpoint explicitly with
 `--openai-api-url`:
 
 ```bash
-headroom proxy \
+intellicontext proxy \
   --port 8787 \
   --openai-api-url https://<account>.snowflakecomputing.com
 ```
@@ -98,7 +98,7 @@ If you are building an application on top of the Snowflake Cortex REST API
 and want to compress context before every call:
 
 ```python
-from headroom import compress
+from intellicontext import compress
 import json, urllib.request
 
 # Build your messages (large JSON tool results, search results, etc.)
@@ -139,7 +139,7 @@ result = compress(messages, model="claude-sonnet-4-6")
 
 ## Authentication
 
-Cortex Code authenticates using your Snowflake connection. Headroom sits
+Cortex Code authenticates using your Snowflake connection. IntelliContext sits
 between CoCo and the Cortex endpoint and forwards auth headers unchanged —
 it never reads or stores your credentials.
 
@@ -161,11 +161,11 @@ conn.close()
 
 ## Per-project savings attribution
 
-Use `headroom wrap cortex-code --project <name>` to attribute savings to a
-specific project in the headroom dashboard:
+Use `intellicontext wrap cortex-code --project <name>` to attribute savings to a
+specific project in the intellicontext dashboard:
 
 ```bash
-headroom wrap cortex-code --project my-dbt-project
+intellicontext wrap cortex-code --project my-dbt-project
 ```
 
 The dashboard at `http://127.0.0.1:8787` shows per-project token and cost
@@ -173,11 +173,11 @@ savings across all your CoCo sessions.
 
 ## Verifying savings
 
-After a CoCo session, check what headroom saved:
+After a CoCo session, check what intellicontext saved:
 
 ```bash
-headroom perf          # token savings for the last session
-headroom perf --hours 24  # last 24 hours
+intellicontext perf          # token savings for the last session
+intellicontext perf --hours 24  # last 24 hours
 ```
 
 Or run the included end-to-end benchmark against your own Snowflake account:
@@ -209,8 +209,8 @@ python3 tests/e2e_cortex_savings.py
 
 ## How the provider is implemented
 
-Cortex Code routes through headroom's OpenAI-compatible pipeline. The provider
-slice lives in `headroom/providers/cortex_code/`:
+Cortex Code routes through intellicontext's OpenAI-compatible pipeline. The provider
+slice lives in `intellicontext/providers/cortex_code/`:
 
 | File | Purpose |
 |---|---|
@@ -218,8 +218,8 @@ slice lives in `headroom/providers/cortex_code/`:
 | `install.py` | `build_install_env()` → `{"OPENAI_BASE_URL": ...}`; `render_setup_lines()` |
 | `__init__.py` | Public exports |
 
-Registered in `headroom/providers/install_registry.py` under the key
-`"cortex-code"`, which is what `headroom wrap cortex-code` resolves to.
+Registered in `intellicontext/providers/install_registry.py` under the key
+`"cortex-code"`, which is what `intellicontext wrap cortex-code` resolves to.
 
 ## Limitations
 
@@ -228,14 +228,14 @@ Registered in `headroom/providers/install_registry.py` under the key
   `system` message to inject large retrieved context (where SmartCrusher
   achieves the highest compression ratios).
 
-- The headroom proxy cannot rewrite the Cortex inference path
+- The intellicontext proxy cannot rewrite the Cortex inference path
   (`/api/v2/cortex/inference:complete` ≠ `/v1/chat/completions`), so
-  **library mode** (`from headroom import compress`) is required when calling
+  **library mode** (`from intellicontext import compress`) is required when calling
   the Cortex REST API directly. The proxy mode works for any
   OpenAI-compatible client that points at Cortex via a gateway that exposes
   `/v1/chat/completions`.
 
-- Output-token reduction (`HEADROOM_OUTPUT_SHAPER=1`) is supported in proxy
+- Output-token reduction (`INTELLICONTEXT_OUTPUT_SHAPER=1`) is supported in proxy
   mode. In library mode only input compression applies.
 
 ## See also
@@ -243,5 +243,5 @@ Registered in `headroom/providers/install_registry.py` under the key
 - [Architecture](ARCHITECTURE.md)
 - [Proxy configuration](proxy.md)
 - [CCR — reversible compression](ccr.md)
-- [Claude Code + Vertex](claude-code-vertex-headroom.md)
+- [Claude Code + Vertex](claude-code-vertex-intellicontext.md)
 - [Benchmarks](benchmarks.md)

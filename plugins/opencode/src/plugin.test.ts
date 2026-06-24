@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { HeadroomPlugin } from "./plugin.js";
+import { IntelliContextPlugin } from "./plugin.js";
 
 function pluginInput() {
   return {
@@ -19,9 +19,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("HeadroomPlugin", () => {
-  it("adds only Headroom metadata to shell env", async () => {
-    const plugin = await HeadroomPlugin(pluginInput(), {
+describe("IntelliContextPlugin", () => {
+  it("adds only IntelliContext metadata to shell env", async () => {
+    const plugin = await IntelliContextPlugin(pluginInput(), {
       proxyUrl: "http://127.0.0.1:8787/",
       backend: "litellm",
     });
@@ -35,26 +35,26 @@ describe("HeadroomPlugin", () => {
     await plugin["shell.env"]?.({ cwd: "/repo" }, output);
 
     expect(output.env).toMatchObject({
-      HEADROOM_ACTIVE: "1",
-      HEADROOM_PROXY_URL: "http://127.0.0.1:8787",
-      HEADROOM_PROJECT: "project-1",
-      HEADROOM_BACKEND: "litellm",
+      INTELLICONTEXT_ACTIVE: "1",
+      INTELLICONTEXT_PROXY_URL: "http://127.0.0.1:8787",
+      INTELLICONTEXT_PROJECT: "project-1",
+      INTELLICONTEXT_BACKEND: "litellm",
       OPENAI_BASE_URL: "https://deepseek.example/v1",
       ANTHROPIC_BASE_URL: "https://anthropic.example",
     });
   });
 
-  it("exposes a headroom_retrieve tool backed by the proxy", async () => {
+  it("exposes a intellicontext_retrieve tool backed by the proxy", async () => {
     const fetchMock = vi.fn(async () => ({
       ok: true,
       json: async () => "original content",
     }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const plugin = await HeadroomPlugin(pluginInput(), {
+    const plugin = await IntelliContextPlugin(pluginInput(), {
       proxyUrl: "http://127.0.0.1:8787",
     });
-    const result = await plugin.tool?.headroom_retrieve.execute(
+    const result = await plugin.tool?.intellicontext_retrieve.execute(
       { hash: "0123456789abcdef01234567", query: "needle" },
       {} as never,
     );

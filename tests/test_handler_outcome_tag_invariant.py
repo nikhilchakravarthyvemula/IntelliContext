@@ -28,10 +28,10 @@ from pathlib import Path
 import pytest
 
 HANDLER_FILES = [
-    Path("headroom/proxy/handlers/anthropic.py"),
-    Path("headroom/proxy/handlers/openai.py"),
-    Path("headroom/proxy/handlers/gemini.py"),
-    Path("headroom/proxy/handlers/batch.py"),
+    Path("intellicontext/proxy/handlers/anthropic.py"),
+    Path("intellicontext/proxy/handlers/openai.py"),
+    Path("intellicontext/proxy/handlers/gemini.py"),
+    Path("intellicontext/proxy/handlers/batch.py"),
 ]
 
 
@@ -152,5 +152,5 @@ def test_no_raw_image_optimize_gate_in_handlers() -> None:
             f"{formatted}\n\n"
             "Replace with `ImageCompressionDecision.decide(...)` + "
             "`if _image_decision.should_compress:`. See "
-            "headroom/proxy/image_compression_decision.py for the pattern."
+            "intellicontext/proxy/image_compression_decision.py for the pattern."
         )

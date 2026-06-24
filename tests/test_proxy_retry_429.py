@@ -12,7 +12,7 @@ import asyncio
 
 import httpx
 
-from headroom.proxy.server import ProxyConfig, create_app
+from intellicontext.proxy.server import ProxyConfig, create_app
 
 
 class _RateLimitTransport(httpx.AsyncBaseTransport):
@@ -108,7 +108,7 @@ def test_retry_request_honors_retry_after(monkeypatch) -> None:
     async def _fake_sleep(seconds: float) -> None:
         slept.append(seconds)
 
-    monkeypatch.setattr("headroom.proxy.server.asyncio.sleep", _fake_sleep)
+    monkeypatch.setattr("intellicontext.proxy.server.asyncio.sleep", _fake_sleep)
     transport = _RateLimitTransport(fail_status=429, fail_times=1, retry_after="2")
     proxy = _proxy_with(transport)
     asyncio.run(proxy._retry_request("POST", "https://up/v1/messages", {}, {"messages": []}))

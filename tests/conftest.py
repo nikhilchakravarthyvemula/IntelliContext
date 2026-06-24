@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for Headroom tests."""
+"""Shared pytest fixtures for IntelliContext tests."""
 
 # CRITICAL: Must be set before ANY imports that could trigger sentence_transformers
 # The Rust tokenizers use parallelism that deadlocks with pytest-asyncio
@@ -41,25 +41,25 @@ def pytest_runtest_call(item):
 
 
 @pytest.fixture(autouse=True)
-def _reset_headroom_logger_propagation():
-    """Keep `headroom.*` log records flowing to pytest's caplog handler.
+def _reset_intellicontext_logger_propagation():
+    """Keep `intellicontext.*` log records flowing to pytest's caplog handler.
 
-    `headroom.proxy.helpers._setup_file_logging` sets
-    ``logging.getLogger("headroom").propagate = False`` once any test
+    `intellicontext.proxy.helpers._setup_file_logging` sets
+    ``logging.getLogger("intellicontext").propagate = False`` once any test
     triggers a proxy startup with `--log-file`. After that, every
-    subsequent test's `caplog` fixture stops capturing `headroom.*`
+    subsequent test's `caplog` fixture stops capturing `intellicontext.*`
     log records (caplog attaches to root, propagation is now blocked
-    at the headroom-logger boundary). Reset before every test so the
+    at the intellicontext-logger boundary). Reset before every test so the
     capture is deterministic regardless of run order.
     """
     import logging as _logging
 
     for logger_name in (
-        "headroom",
-        "headroom.proxy",
-        "headroom.proxy.forwarded_headers",
-        "headroom.transforms",
-        "headroom.transforms.kompress_compressor",
+        "intellicontext",
+        "intellicontext.proxy",
+        "intellicontext.proxy.forwarded_headers",
+        "intellicontext.transforms",
+        "intellicontext.transforms.kompress_compressor",
     ):
         logger = _logging.getLogger(logger_name)
         logger.disabled = False
@@ -207,7 +207,7 @@ def temp_jsonl_file():
 @pytest.fixture
 def openai_provider():
     """OpenAI provider instance."""
-    from headroom.providers.openai import OpenAIProvider
+    from intellicontext.providers.openai import OpenAIProvider
 
     return OpenAIProvider()
 
@@ -215,7 +215,7 @@ def openai_provider():
 @pytest.fixture
 def openai_tokenizer():
     """OpenAI token counter for gpt-4o."""
-    from headroom.providers.openai import OpenAITokenCounter
+    from intellicontext.providers.openai import OpenAITokenCounter
 
     return OpenAITokenCounter("gpt-4o")
 
@@ -223,16 +223,16 @@ def openai_tokenizer():
 # Config fixtures
 @pytest.fixture
 def default_config():
-    """Default HeadroomConfig."""
-    from headroom.config import HeadroomConfig
+    """Default IntelliContextConfig."""
+    from intellicontext.config import IntelliContextConfig
 
-    return HeadroomConfig()
+    return IntelliContextConfig()
 
 
 @pytest.fixture
 def smart_crusher_config():
     """SmartCrusher config for testing."""
-    from headroom.config import SmartCrusherConfig
+    from intellicontext.config import SmartCrusherConfig
 
     return SmartCrusherConfig(
         enabled=True,
@@ -246,7 +246,7 @@ def smart_crusher_config():
 @pytest.fixture
 def sample_request_metrics():
     """Sample RequestMetrics for storage tests."""
-    from headroom.config import RequestMetrics
+    from intellicontext.config import RequestMetrics
 
     return RequestMetrics(
         request_id="test-123",

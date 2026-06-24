@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from headroom.config import RequestMetrics
-from headroom.storage.sqlite import SQLiteStorage
+from intellicontext.config import RequestMetrics
+from intellicontext.storage.sqlite import SQLiteStorage
 
 
 class TestSQLiteStorageInit:

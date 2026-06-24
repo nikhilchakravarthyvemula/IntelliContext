@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "agent-evals"
 version = "0.0.1"
-description = "End-to-end accuracy A/B framework: coding-agent benchmarks WITH vs WITHOUT Headroom compression"
+description = "End-to-end accuracy A/B framework: coding-agent benchmarks WITH vs WITHOUT IntelliContext compression"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"
@@ -75,5 +75,5 @@ asyncio_mode = "auto"
 markers = [
     "slow: slow tests (subprocess spawns, large fixtures)",
     "real_llm: tests that hit real LLM APIs; skipped unless keys present",
-    "live: opt-in tests that spawn a real headroom proxy / hit upstreams; require keys",
+    "live: opt-in tests that spawn a real intellicontext proxy / hit upstreams; require keys",
 ]

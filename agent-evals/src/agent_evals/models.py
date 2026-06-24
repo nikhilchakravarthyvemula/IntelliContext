@@ -16,11 +16,11 @@ from pydantic import BaseModel, Field
 
 
 class ArmName(str, Enum):
-    """The experiment arms. Headline accuracy claim = B_HEADROOM vs A1_PASSTHROUGH."""
+    """The experiment arms. Headline accuracy claim = B_INTELLICONTEXT vs A1_PASSTHROUGH."""
 
     A0_DIRECT = "a0_direct"
     A1_PASSTHROUGH = "a1_passthrough"
-    B_HEADROOM = "b_headroom"
+    B_INTELLICONTEXT = "b_intellicontext"
     B_ABLATE = "b_ablate"
 
 
@@ -30,11 +30,11 @@ class Provider(str, Enum):
 
 
 class ProxyMode(str, Enum):
-    """How the Headroom proxy is launched for an arm. An ArmSpec with ``proxy_mode=None``
+    """How the IntelliContext proxy is launched for an arm. An ArmSpec with ``proxy_mode=None``
     means no proxy at all (A0 direct)."""
 
-    OFF = "off"  # `headroom proxy --no-optimize` — proxy in path, compression disabled (A1)
-    TOKEN = "token"  # `headroom proxy --mode token` — compression enabled (B)
+    OFF = "off"  # `intellicontext proxy --no-optimize` — proxy in path, compression disabled (A1)
+    TOKEN = "token"  # `intellicontext proxy --mode token` — compression enabled (B)
 
 
 class Pricing(BaseModel):
@@ -52,18 +52,18 @@ class ArmSpec(BaseModel):
     provider: Provider
     # None => A0 direct (no proxy launched). Otherwise the proxy is launched in this mode.
     proxy_mode: ProxyMode | None = None
-    # Extra flags appended to the `headroom proxy` command for ablation arms,
+    # Extra flags appended to the `intellicontext proxy` command for ablation arms,
     # e.g. ["--disable-kompress"] or ["--no-read-lifecycle"].
     proxy_flags: list[str] = Field(default_factory=list)
     label: str
 
 
 class TaskSavings(BaseModel):
-    """Per-task Layer-1 savings, parsed from the per-response ``x-headroom-*`` headers.
+    """Per-task Layer-1 savings, parsed from the per-response ``x-intellicontext-*`` headers.
 
     Per spec §4.1/§5: ``tokens_before/after/saved`` come from the per-request response headers
-    (``x-headroom-tokens-before``/``-after``/``-saved``). ``savings_percent`` and ``ratio`` are
-    DERIVED (``x-headroom-savings-percent`` is batch-path-only). ``cost_*`` is DERIVED
+    (``x-intellicontext-tokens-before``/``-after``/``-saved``). ``savings_percent`` and ``ratio`` are
+    DERIVED (``x-intellicontext-savings-percent`` is batch-path-only). ``cost_*`` is DERIVED
     client-side from token counts x pinned pricing (no cost header exists). Cache/prefix-freeze
     metrics are run-level (see ``RunSavings``), not per task.
     """
@@ -198,7 +198,7 @@ class RunManifest(BaseModel):
 
     experiment_id: str
     created_at: datetime
-    headroom_git_sha: str
+    intellicontext_git_sha: str
     agent_evals_git_sha: str
     model_snapshot: str
     provider: Provider

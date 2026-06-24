@@ -1,59 +1,59 @@
 # CLI Reference
 
-This page is the authoritative reference for the **Python Headroom CLI** exposed by the `headroom` console script.
+This page is the authoritative reference for the **Python IntelliContext CLI** exposed by the `intellicontext` console script.
 
 ## Global behavior
 
 ### Entry points
 
-- Console script: `headroom`
-- Python module entrypoint: `python -m headroom.cli`
+- Console script: `intellicontext`
+- Python module entrypoint: `python -m intellicontext.cli`
 
 ### Global options
 
 | Option | Scope | Meaning |
 |---|---|---|
 | `--help`, `-?` | root, groups, commands | Show help and exit |
-| `--version`, `-v` | root only | Show the Headroom version and exit |
+| `--version`, `-v` | root only | Show the IntelliContext version and exit |
 
-> `-v` is a **root-level version alias**. Inside subcommands such as `headroom wrap claude -v`, `-v` keeps its subcommand meaning (`--verbose`), not version.
+> `-v` is a **root-level version alias**. Inside subcommands such as `intellicontext wrap claude -v`, `-v` keeps its subcommand meaning (`--verbose`), not version.
 
 ## Command index
 
 | Command | Purpose | Docker-native parity |
 |---|---|---|
-| `headroom install ...` | Install and manage persistent deployments | **python-native; Docker-native wrapper supports `persistent-docker` lifecycle subset** |
-| `headroom proxy` | Run the Headroom proxy server | **native in container** |
-| `headroom learn` | Learn from past tool-call failures | **native in container** |
-| `headroom perf` | Summarize recent proxy performance | **native in container** |
-| `headroom evals ...` | Run memory evaluation workflows | **native in container** |
-| `headroom memory ...` | Inspect and manage stored memories | **native in container** |
-| `headroom mcp ...` | Install, inspect, remove, or serve MCP integration | **native in container** |
-| `headroom wrap claude` | Start proxy and launch Claude Code | **host-bridged** |
-| `headroom wrap copilot` | Start proxy and launch GitHub Copilot CLI | **python-native only** |
-| `headroom wrap codex` | Start proxy and launch Codex CLI | **host-bridged** |
-| `headroom wrap aider` | Start proxy and launch Aider | **host-bridged** |
-| `headroom wrap cursor` | Start proxy and print Cursor config guidance | **host-bridged** |
-| `headroom wrap openclaw` | Install and configure the OpenClaw plugin | **host-bridged** |
-| `headroom unwrap openclaw` | Disable the Headroom OpenClaw plugin | **host-bridged** |
+| `intellicontext install ...` | Install and manage persistent deployments | **python-native; Docker-native wrapper supports `persistent-docker` lifecycle subset** |
+| `intellicontext proxy` | Run the IntelliContext proxy server | **native in container** |
+| `intellicontext learn` | Learn from past tool-call failures | **native in container** |
+| `intellicontext perf` | Summarize recent proxy performance | **native in container** |
+| `intellicontext evals ...` | Run memory evaluation workflows | **native in container** |
+| `intellicontext memory ...` | Inspect and manage stored memories | **native in container** |
+| `intellicontext mcp ...` | Install, inspect, remove, or serve MCP integration | **native in container** |
+| `intellicontext wrap claude` | Start proxy and launch Claude Code | **host-bridged** |
+| `intellicontext wrap copilot` | Start proxy and launch GitHub Copilot CLI | **python-native only** |
+| `intellicontext wrap codex` | Start proxy and launch Codex CLI | **host-bridged** |
+| `intellicontext wrap aider` | Start proxy and launch Aider | **host-bridged** |
+| `intellicontext wrap cursor` | Start proxy and print Cursor config guidance | **host-bridged** |
+| `intellicontext wrap openclaw` | Install and configure the OpenClaw plugin | **host-bridged** |
+| `intellicontext unwrap openclaw` | Disable the IntelliContext OpenClaw plugin | **host-bridged** |
 
 ## Captured `--help` output
 
 The sections below capture the current top-level help output from the live CLI.
 
-### `headroom --help`
+### `intellicontext --help`
 
 ```text
-Usage: headroom [OPTIONS] COMMAND [ARGS]...
+Usage: intellicontext [OPTIONS] COMMAND [ARGS]...
 
-  Headroom - The Context Optimization Layer for LLM Applications.
+  IntelliContext - The Context Optimization Layer for LLM Applications.
 
   Manage memories, run the optimization proxy, and analyze metrics.
 
   Examples:
-      headroom proxy              Start the optimization proxy
-      headroom memory list        List stored memories
-      headroom memory stats       Show memory statistics
+      intellicontext proxy              Start the optimization proxy
+      intellicontext memory list        List stored memories
+      intellicontext memory stats       Show memory statistics
 
 Options:
   -v, --version  Show the version and exit.
@@ -61,30 +61,30 @@ Options:
 
 Commands:
   evals   Memory evaluation commands.
-  install Install and manage persistent Headroom deployments.
+  install Install and manage persistent IntelliContext deployments.
   learn   Learn from past tool call failures to prevent future ones.
   mcp     MCP server for Claude Code integration.
-  memory  Manage memories stored in Headroom.
+  memory  Manage memories stored in IntelliContext.
   perf    Analyze proxy performance from logs.
   proxy   Start the optimization proxy server.
-  unwrap  Undo durable Headroom wrapping for supported tools.
-  wrap    Wrap CLI tools to run through Headroom.
+  unwrap  Undo durable IntelliContext wrapping for supported tools.
+  wrap    Wrap CLI tools to run through IntelliContext.
 ```
 
 ### Top-level command help snapshots
 
 <details>
-<summary><code>headroom proxy --help</code></summary>
+<summary><code>intellicontext proxy --help</code></summary>
 
 ```text
-Usage: headroom proxy [OPTIONS]
+Usage: intellicontext proxy [OPTIONS]
 
   Start the optimization proxy server.
 
   Examples:
-      headroom proxy                    Start proxy on port 8787
-      headroom proxy --port 8080        Start proxy on port 8080
-      headroom proxy --no-optimize      Passthrough mode (no optimization)
+      intellicontext proxy                    Start proxy on port 8787
+      intellicontext proxy --port 8080        Start proxy on port 8080
+      intellicontext proxy --no-optimize      Passthrough mode (no optimization)
 
   Usage with Claude Code:
       ANTHROPIC_BASE_URL=http://localhost:8787 claude
@@ -96,10 +96,10 @@ Usage: headroom proxy [OPTIONS]
 </details>
 
 <details>
-<summary><code>headroom learn --help</code></summary>
+<summary><code>intellicontext learn --help</code></summary>
 
 ```text
-Usage: headroom learn [OPTIONS]
+Usage: intellicontext learn [OPTIONS]
 
   Learn from past tool call failures to prevent future ones.
 ```
@@ -107,10 +107,10 @@ Usage: headroom learn [OPTIONS]
 </details>
 
 <details>
-<summary><code>headroom perf --help</code></summary>
+<summary><code>intellicontext perf --help</code></summary>
 
 ```text
-Usage: headroom perf [OPTIONS]
+Usage: intellicontext perf [OPTIONS]
 
   Analyze proxy performance from logs.
 ```
@@ -118,10 +118,10 @@ Usage: headroom perf [OPTIONS]
 </details>
 
 <details>
-<summary><code>headroom evals --help</code></summary>
+<summary><code>intellicontext evals --help</code></summary>
 
 ```text
-Usage: headroom evals [OPTIONS] COMMAND [ARGS]...
+Usage: intellicontext evals [OPTIONS] COMMAND [ARGS]...
 
   Memory evaluation commands.
 
@@ -133,12 +133,12 @@ Commands:
 </details>
 
 <details>
-<summary><code>headroom memory --help</code></summary>
+<summary><code>intellicontext memory --help</code></summary>
 
 ```text
-Usage: headroom memory [OPTIONS] COMMAND [ARGS]...
+Usage: intellicontext memory [OPTIONS] COMMAND [ARGS]...
 
-  Manage memories stored in Headroom.
+  Manage memories stored in IntelliContext.
 
 Commands:
   delete  Delete one or more memories by ID.
@@ -155,35 +155,35 @@ Commands:
 </details>
 
 <details>
-<summary><code>headroom mcp --help</code></summary>
+<summary><code>intellicontext mcp --help</code></summary>
 
 ```text
-Usage: headroom mcp [OPTIONS] COMMAND [ARGS]...
+Usage: intellicontext mcp [OPTIONS] COMMAND [ARGS]...
 
   MCP server for Claude Code integration.
 
 Commands:
-  install    Install Headroom MCP server into Claude Code config.
+  install    Install IntelliContext MCP server into Claude Code config.
   serve      Start the MCP server (called by Claude Code).
-  status     Check Headroom MCP configuration status.
-  uninstall  Remove Headroom MCP server from Claude Code config.
+  status     Check IntelliContext MCP configuration status.
+  uninstall  Remove IntelliContext MCP server from Claude Code config.
 ```
 
 </details>
 
 <details>
-<summary><code>headroom install --help</code></summary>
+<summary><code>intellicontext install --help</code></summary>
 
 ```text
-Usage: headroom install [OPTIONS] COMMAND [ARGS]...
+Usage: intellicontext install [OPTIONS] COMMAND [ARGS]...
 
-  Install and manage persistent Headroom deployments.
+  Install and manage persistent IntelliContext deployments.
 
 Options:
   -?, --help  Show this message and exit.
 
 Commands:
-  apply    Install a persistent Headroom deployment.
+  apply    Install a persistent IntelliContext deployment.
   remove   Remove a persistent deployment and undo managed config.
   restart  Restart a persistent deployment.
   start    Start a persistent deployment.
@@ -194,53 +194,53 @@ Commands:
 </details>
 
 <details>
-<summary><code>headroom wrap --help</code></summary>
+<summary><code>intellicontext wrap --help</code></summary>
 
 ```text
-Usage: headroom wrap [OPTIONS] COMMAND [ARGS]...
+Usage: intellicontext wrap [OPTIONS] COMMAND [ARGS]...
 
-  Wrap CLI tools to run through Headroom.
+  Wrap CLI tools to run through IntelliContext.
 
 Commands:
-  aider     Launch aider through Headroom proxy.
-  claude    Launch Claude Code through Headroom proxy.
-  copilot   Launch GitHub Copilot CLI through Headroom proxy.
-  codex     Launch OpenAI Codex CLI through Headroom proxy.
-  cursor    Start Headroom proxy for use with Cursor.
-  openclaw  Install and configure Headroom OpenClaw plugin in one command.
+  aider     Launch aider through IntelliContext proxy.
+  claude    Launch Claude Code through IntelliContext proxy.
+  copilot   Launch GitHub Copilot CLI through IntelliContext proxy.
+  codex     Launch OpenAI Codex CLI through IntelliContext proxy.
+  cursor    Start IntelliContext proxy for use with Cursor.
+  openclaw  Install and configure IntelliContext OpenClaw plugin in one command.
 ```
 
 </details>
 
 <details>
-<summary><code>headroom unwrap --help</code></summary>
+<summary><code>intellicontext unwrap --help</code></summary>
 
 ```text
-Usage: headroom unwrap [OPTIONS] COMMAND [ARGS]...
+Usage: intellicontext unwrap [OPTIONS] COMMAND [ARGS]...
 
-  Undo durable Headroom wrapping for supported tools.
+  Undo durable IntelliContext wrapping for supported tools.
 
 Commands:
-  openclaw  Disable the Headroom OpenClaw plugin and restore the legacy engine slot.
+  openclaw  Disable the IntelliContext OpenClaw plugin and restore the legacy engine slot.
 ```
 
 </details>
 
-## `headroom proxy`
+## `intellicontext proxy`
 
 Start the optimization proxy server.
 
 ```bash
-headroom proxy
-headroom proxy --port 8787
-headroom proxy --mode cache
+intellicontext proxy
+intellicontext proxy --port 8787
+intellicontext proxy --mode cache
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--host` | `127.0.0.1` | Host interface to bind |
 | `--port`, `-p` | `8787` | Port to bind |
-| `--mode` | runtime default | Optimization mode: `token`, `cache`, `token_mode`, `cache_mode`, `token_savings`, `cost_savings`, `token_headroom` |
+| `--mode` | runtime default | Optimization mode: `token`, `cache`, `token_mode`, `cache_mode`, `token_savings`, `cost_savings`, `token_intellicontext` |
 | `--no-optimize` | off | Disable optimization and operate in passthrough mode |
 | `--no-cache` | off | Disable semantic caching |
 | `--no-rate-limit` | off | Disable rate limiting |
@@ -253,13 +253,13 @@ headroom proxy --mode cache
 | `--log-file` | unset | JSONL log output path |
 | `--budget` | unset | Daily USD budget limit |
 | `--no-code-aware` | off | Disable AST-aware code compression |
-| `--code-aware` | off | Enable code-aware compression in the proxy (env: HEADROOM_CODE_AWARE_ENABLED) |
+| `--code-aware` | off | Enable code-aware compression in the proxy (env: INTELLICONTEXT_CODE_AWARE_ENABLED) |
 | `--no-read-lifecycle` | off | Disable stale/superseded read compression |
 | `--no-intelligent-context` | off | Disable intelligent context manager |
 | `--no-intelligent-scoring` | off | Disable multi-factor importance scoring |
 | `--no-compress-first` | off | Disable deep compression before dropping messages |
 | `--memory` | off | Enable persistent user memory |
-| `--memory-db-path` | `""` | Override memory DB path (help text: `{cwd}/.headroom/memory.db`) |
+| `--memory-db-path` | `""` | Override memory DB path (help text: `{cwd}/.intellicontext/memory.db`) |
 | `--no-memory-tools` | off | Disable automatic memory tool injection |
 | `--no-memory-context` | off | Disable automatic memory context injection |
 | `--memory-top-k` | `10` | Number of memories to inject |
@@ -279,19 +279,19 @@ headroom proxy --mode cache
 Notes:
 
 - `--learn` implies memory unless `--no-learn` is also set.
-- Proxy startup can also read environment variables such as `HEADROOM_HOST`, `HEADROOM_PORT`, `HEADROOM_BUDGET`, `HEADROOM_MODE`, `HEADROOM_ANYLLM_PROVIDER`, `HEADROOM_ANTHROPIC_PRE_UPSTREAM_CONCURRENCY`, `HEADROOM_ANTHROPIC_PRE_UPSTREAM_ACQUIRE_TIMEOUT_SECONDS`, `HEADROOM_REQUEST_TIMEOUT`, `HEADROOM_ANTHROPIC_PRE_UPSTREAM_MEMORY_CONTEXT_TIMEOUT_SECONDS`, `ANTHROPIC_TARGET_API_URL`, `OPENAI_TARGET_API_URL`, and `GEMINI_TARGET_API_URL`. CLI flags take precedence over environment variables.
+- Proxy startup can also read environment variables such as `INTELLICONTEXT_HOST`, `INTELLICONTEXT_PORT`, `INTELLICONTEXT_BUDGET`, `INTELLICONTEXT_MODE`, `INTELLICONTEXT_ANYLLM_PROVIDER`, `INTELLICONTEXT_ANTHROPIC_PRE_UPSTREAM_CONCURRENCY`, `INTELLICONTEXT_ANTHROPIC_PRE_UPSTREAM_ACQUIRE_TIMEOUT_SECONDS`, `INTELLICONTEXT_REQUEST_TIMEOUT`, `INTELLICONTEXT_ANTHROPIC_PRE_UPSTREAM_MEMORY_CONTEXT_TIMEOUT_SECONDS`, `ANTHROPIC_TARGET_API_URL`, `OPENAI_TARGET_API_URL`, and `GEMINI_TARGET_API_URL`. CLI flags take precedence over environment variables.
 - The default Anthropic pre-upstream cap is intentionally conservative for CPU/ONNX-heavy work. Larger containers may want to raise it after checking the resolved runtime values on `/readyz` or `/debug/warmup`.
 
 See also: [Proxy Server](proxy.md), [Configuration](configuration.md)
 
-## `headroom learn`
+## `intellicontext learn`
 
 Learn from past tool-call failures and produce agent guidance.
 
 ```bash
-headroom learn
-headroom learn --apply
-headroom learn --agent codex --all
+intellicontext learn
+intellicontext learn --apply
+intellicontext learn --agent codex --all
 ```
 
 | Option | Default | Meaning |
@@ -305,19 +305,19 @@ headroom learn --agent codex --all
 Notes:
 
 - `--agent auto` scans all detected agent data sources.
-- If `--project` is omitted, Headroom resolves from the current directory upward.
-- External agent integrations register through the `headroom.learn_plugin` entry point.
+- If `--project` is omitted, IntelliContext resolves from the current directory upward.
+- External agent integrations register through the `intellicontext.learn_plugin` entry point.
 
 See also: [Failure Learning](learn.md)
 
-## `headroom perf`
+## `intellicontext perf`
 
 Summarize recent proxy performance from the local proxy log.
 
 ```bash
-headroom perf
-headroom perf --hours 24
-headroom perf --raw
+intellicontext perf
+intellicontext perf --hours 24
+intellicontext perf --raw
 ```
 
 | Option | Default | Meaning |
@@ -325,21 +325,21 @@ headroom perf --raw
 | `--hours` | `168.0` | Time window in hours |
 | `--raw` | off | Print raw PERF records instead of the summarized report |
 
-The command reads `${HEADROOM_WORKSPACE_DIR}/logs/proxy.log` (defaults
-to `~/.headroom/logs/proxy.log` — see the
+The command reads `${INTELLICONTEXT_WORKSPACE_DIR}/logs/proxy.log` (defaults
+to `~/.intellicontext/logs/proxy.log` — see the
 [Filesystem Contract](filesystem-contract.md)).
 
-## `headroom evals`
+## `intellicontext evals`
 
 Memory evaluation command group.
 
-### `headroom evals memory`
+### `intellicontext evals memory`
 
 Run the LoCoMo memory evaluation benchmark.
 
 ```bash
-headroom evals memory -n 3
-headroom evals memory --answer-model gpt-4o --llm-judge
+intellicontext evals memory -n 3
+intellicontext evals memory --answer-model gpt-4o --llm-judge
 ```
 
 | Option | Default | Meaning |
@@ -360,13 +360,13 @@ headroom evals memory --answer-model gpt-4o --llm-judge
 | `--parallel` | `10` | Parallel worker count |
 | `--debug` | off | Enable debug output |
 
-### `headroom evals memory-v2`
+### `intellicontext evals memory-v2`
 
 Run the V2 memory evaluation flow with LLM-controlled tools.
 
 ```bash
-headroom evals memory-v2
-headroom evals memory-v2 --save-model gpt-4o-mini --llm-judge
+intellicontext evals memory-v2
+intellicontext evals memory-v2 --save-model gpt-4o-mini --llm-judge
 ```
 
 | Option | Default | Meaning |
@@ -387,94 +387,94 @@ headroom evals memory-v2 --save-model gpt-4o-mini --llm-judge
 
 Hidden compatibility shims exist for older command paths:
 
-- `headroom memory-eval`
-- `headroom memory-eval-v2`
+- `intellicontext memory-eval`
+- `intellicontext memory-eval-v2`
 
 These are intentionally omitted from normal usage docs.
 
-## `headroom memory`
+## `intellicontext memory`
 
 Memory management command group. This group is only registered when the optional memory dependencies import successfully.
 
-### `headroom memory list`
+### `intellicontext memory list`
 
 ```bash
-headroom memory list
-headroom memory list --scope USER --since 7d
-headroom memory list -q "budget"
+intellicontext memory list
+intellicontext memory list --scope USER --since 7d
+intellicontext memory list -q "budget"
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--limit`, `-n` | `50` | Maximum memories to show |
 | `--session`, `-s` | unset | Filter by session ID |
 | `--scope` | unset | `USER`, `SESSION`, `AGENT`, or `TURN` |
 | `--since` | unset | Age filter using duration syntax such as `7d`, `2w`, `1m` |
 | `--search`, `-q` | unset | Content search query |
 
-### `headroom memory show <memory_id>`
+### `intellicontext memory show <memory_id>`
 
 ```bash
-headroom memory show 1234abcd
-headroom memory show 1234abcd --json
+intellicontext memory show 1234abcd
+intellicontext memory show 1234abcd --json
 ```
 
 | Argument / option | Default | Meaning |
 |---|---|---|
 | `memory_id` | required | Full or partial memory ID |
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--json` | off | Emit raw JSON |
 
-### `headroom memory stats`
+### `intellicontext memory stats`
 
 ```bash
-headroom memory stats
+intellicontext memory stats
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 
-### `headroom memory edit <memory_id>`
+### `intellicontext memory edit <memory_id>`
 
 ```bash
-headroom memory edit 1234abcd --content "Updated note"
-headroom memory edit 1234abcd --importance 0.9
+intellicontext memory edit 1234abcd --content "Updated note"
+intellicontext memory edit 1234abcd --importance 0.9
 ```
 
 | Argument / option | Default | Meaning |
 |---|---|---|
 | `memory_id` | required | Full or partial memory ID |
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--content`, `-c` | unset | New memory content |
 | `--importance`, `-i` | unset | New importance score (`0.0` to `1.0`) |
 
 At least one of `--content` or `--importance` is required.
 
-### `headroom memory delete <memory_ids...>`
+### `intellicontext memory delete <memory_ids...>`
 
 ```bash
-headroom memory delete 1234abcd 5678efgh
-headroom memory delete 1234abcd --force
+intellicontext memory delete 1234abcd 5678efgh
+intellicontext memory delete 1234abcd --force
 ```
 
 | Argument / option | Default | Meaning |
 |---|---|---|
 | `memory_ids...` | required | One or more memory IDs |
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--force`, `-f` | off | Skip confirmation |
 
-### `headroom memory prune`
+### `intellicontext memory prune`
 
 ```bash
-headroom memory prune --older-than 30d --dry-run
-headroom memory prune --scope SESSION --force
+intellicontext memory prune --older-than 30d --dry-run
+intellicontext memory prune --scope SESSION --force
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--older-than` | unset | Age threshold |
 | `--scope` | unset | Scope filter: `USER`, `SESSION`, `AGENT`, `TURN` |
 | `--low-importance` | unset | Importance cutoff |
@@ -484,86 +484,86 @@ headroom memory prune --scope SESSION --force
 
 At least one filter is required. Filters combine with **AND** semantics.
 
-### `headroom memory purge`
+### `intellicontext memory purge`
 
 ```bash
-headroom memory purge --confirm
+intellicontext memory purge --confirm
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--confirm` | off | Required confirmation flag |
 
-### `headroom memory export`
+### `intellicontext memory export`
 
 ```bash
-headroom memory export
-headroom memory export --output export.json
+intellicontext memory export
+intellicontext memory export --output export.json
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--output`, `-o` | stdout | Output path |
 
-### `headroom memory import <file>`
+### `intellicontext memory import <file>`
 
 ```bash
-headroom memory import export.json
-headroom memory import export.json --force
+intellicontext memory import export.json
+intellicontext memory import export.json --force
 ```
 
 | Argument / option | Default | Meaning |
 |---|---|---|
 | `file` | required | JSON file containing exported memories |
-| `--db-path` | `headroom_memory.db` | Memory database path |
+| `--db-path` | `intellicontext_memory.db` | Memory database path |
 | `--force`, `-f` | off | Skip confirmation |
 
 The import expects a JSON array. Malformed entries are skipped.
 
-## `headroom mcp`
+## `intellicontext mcp`
 
-Manage the Headroom MCP server integration.
+Manage the IntelliContext MCP server integration.
 
-### `headroom mcp install`
+### `intellicontext mcp install`
 
 ```bash
-headroom mcp install
-headroom mcp install --proxy-url http://127.0.0.1:9000
+intellicontext mcp install
+intellicontext mcp install --proxy-url http://127.0.0.1:9000
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--proxy-url` | `http://127.0.0.1:8787` | Proxy URL written into MCP config |
-| `--force` | off | Overwrite an existing Headroom MCP config |
+| `--force` | off | Overwrite an existing IntelliContext MCP config |
 
-### `headroom mcp uninstall`
+### `intellicontext mcp uninstall`
 
 ```bash
-headroom mcp uninstall
+intellicontext mcp uninstall
 ```
 
-This removes the Headroom MCP server entry from the Claude configuration.
+This removes the IntelliContext MCP server entry from the Claude configuration.
 
-### `headroom mcp status`
+### `intellicontext mcp status`
 
 ```bash
-headroom mcp status
+intellicontext mcp status
 ```
 
 This inspects MCP SDK availability, Claude config state, and proxy reachability.
 
-### `headroom mcp serve`
+### `intellicontext mcp serve`
 
 ```bash
-headroom mcp serve
-headroom mcp serve --proxy-url http://127.0.0.1:9000 --debug
+intellicontext mcp serve
+intellicontext mcp serve --proxy-url http://127.0.0.1:9000 --debug
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--proxy-url` | `http://127.0.0.1:8787` | Proxy URL (also reads `HEADROOM_PROXY_URL`) |
+| `--proxy-url` | `http://127.0.0.1:8787` | Proxy URL (also reads `INTELLICONTEXT_PROXY_URL`) |
 | `--direct` | off | Disable stdio transport wrapping |
 | `--debug` | off | Enable debug logging |
 
@@ -571,22 +571,22 @@ headroom mcp serve --proxy-url http://127.0.0.1:9000 --debug
 
 See also: [MCP Tools](mcp.md)
 
-## `headroom install`
+## `intellicontext install`
 
-Install and manage persistent local Headroom deployments.
+Install and manage persistent local IntelliContext deployments.
 
-### `headroom install apply --help`
+### `intellicontext install apply --help`
 
 ```text
-Usage: headroom install apply [OPTIONS]
+Usage: intellicontext install apply [OPTIONS]
 
-  Install a persistent Headroom deployment.
+  Install a persistent IntelliContext deployment.
 
 Options:
   --preset [persistent-service|persistent-task|persistent-docker]
                                   Persistent runtime preset to install.
                                   [default: persistent-service]
-  --runtime [python|docker]       Runtime used to execute Headroom for
+  --runtime [python|docker]       Runtime used to execute IntelliContext for
                                   service/task modes.  [default: python]
   --scope [provider|user|system]  Where to apply persistent configuration.
                                   [default: user]
@@ -611,16 +611,16 @@ Options:
                                   (already the default).
   --image TEXT                    Docker image to use when runtime=docker or
                                   preset=persistent-docker.  [default:
-                                  ghcr.io/chopratejas/headroom:latest]
+                                  ghcr.io/chopratejas/intellicontext:latest]
   -?, --help                      Show this message and exit.
 ```
 
-### `headroom install apply`
+### `intellicontext install apply`
 
 ```bash
-headroom install apply --preset persistent-service --providers auto
-headroom install apply --preset persistent-task --providers manual --target claude --target codex
-headroom install apply --preset persistent-docker --scope user
+intellicontext install apply --preset persistent-service --providers auto
+intellicontext install apply --preset persistent-task --providers manual --target claude --target codex
+intellicontext install apply --preset persistent-docker --scope user
 ```
 
 | Option | Default | Meaning |
@@ -639,62 +639,62 @@ headroom install apply --preset persistent-docker --scope user
 | `--memory` | off | Enable persistent memory in the managed runtime |
 | `--telemetry` | off | Opt in to anonymous telemetry (off by default) |
 | `--no-telemetry` | off | Force anonymous telemetry off (already the default) |
-| `--image` | `ghcr.io/chopratejas/headroom:latest` | Docker image for Docker-backed installs |
+| `--image` | `ghcr.io/chopratejas/intellicontext:latest` | Docker image for Docker-backed installs |
 
 `apply` stores a manifest under
-`${HEADROOM_WORKSPACE_DIR}/deploy/<profile>/manifest.json` (default
-`~/.headroom/deploy/<profile>/manifest.json`), applies managed tool
+`${INTELLICONTEXT_WORKSPACE_DIR}/deploy/<profile>/manifest.json` (default
+`~/.intellicontext/deploy/<profile>/manifest.json`), applies managed tool
 configuration, starts the chosen runtime, and waits for `readyz`.
 
-Docker-native host wrappers expose a narrower `headroom install` subset for `persistent-docker` only: `apply`, `status`, `start`, `stop`, `restart`, and `remove`. Those wrapper flows preserve the same port and manifest behavior, but they intentionally reject `persistent-service`, `persistent-task`, and provider mutation flags like `--scope`, `--providers`, and `--target`.
+Docker-native host wrappers expose a narrower `intellicontext install` subset for `persistent-docker` only: `apply`, `status`, `start`, `stop`, `restart`, and `remove`. Those wrapper flows preserve the same port and manifest behavior, but they intentionally reject `persistent-service`, `persistent-task`, and provider mutation flags like `--scope`, `--providers`, and `--target`.
 
-### `headroom install status`
+### `intellicontext install status`
 
 ```bash
-headroom install status
-headroom install status --profile default
+intellicontext install status
+intellicontext install status --profile default
 ```
 
 Shows the stored profile, preset, runtime, supervisor kind, scope, port, runtime status, readiness, and backend from `/health`.
 
-### `headroom install start`
+### `intellicontext install start`
 
 ```bash
-headroom install start
-headroom install start --profile default
+intellicontext install start
+intellicontext install start --profile default
 ```
 
 Starts a previously installed deployment profile without reapplying mutations.
 
-### `headroom install stop`
+### `intellicontext install stop`
 
 ```bash
-headroom install stop
+intellicontext install stop
 ```
 
 Stops the managed runtime for an installed deployment profile.
 
-### `headroom install restart`
+### `intellicontext install restart`
 
 ```bash
-headroom install restart
+intellicontext install restart
 ```
 
 Stops and starts the selected deployment profile.
 
-### `headroom install remove`
+### `intellicontext install remove`
 
 ```bash
-headroom install remove
+intellicontext install remove
 ```
 
 Stops the runtime, removes installed supervisor artifacts, reverts managed configuration changes, and deletes the stored manifest.
 
 See also: [Persistent Installs](persistent-installs.md)
 
-## `headroom wrap`
+## `intellicontext wrap`
 
-Wrap external coding tools so their traffic flows through Headroom.
+Wrap external coding tools so their traffic flows through IntelliContext.
 
 ### Shared semantics
 
@@ -704,12 +704,12 @@ Wrap external coding tools so their traffic flows through Headroom.
 - `-v`, `--verbose` means **verbose output**
 - Hidden `--prepare-only` exists for internal Docker-native bridge flows and is intentionally omitted from normal usage
 
-### `headroom wrap claude`
+### `intellicontext wrap claude`
 
 ```bash
-headroom wrap claude
-headroom wrap claude --resume <session-id>
-headroom wrap claude --port 9999
+intellicontext wrap claude
+intellicontext wrap claude --resume <session-id>
+intellicontext wrap claude --port 9999
 ```
 
 | Option / arg | Default | Meaning |
@@ -723,12 +723,12 @@ headroom wrap claude --port 9999
 
 Requires the `claude` binary on the host.
 
-### `headroom wrap codex`
+### `intellicontext wrap codex`
 
 ```bash
-headroom wrap codex
-headroom wrap codex -- "fix the bug"
-headroom wrap codex --backend anyllm --anyllm-provider groq
+intellicontext wrap codex
+intellicontext wrap codex -- "fix the bug"
+intellicontext wrap codex --backend anyllm --anyllm-provider groq
 ```
 
 | Option / arg | Default | Meaning |
@@ -745,11 +745,11 @@ headroom wrap codex --backend anyllm --anyllm-provider groq
 
 Requires the `codex` binary on the host.
 
-### `headroom wrap copilot`
+### `intellicontext wrap copilot`
 
 ```bash
-headroom wrap copilot -- --model claude-sonnet-4-20250514
-headroom wrap copilot --backend anyllm --anyllm-provider groq -- --model gpt-4o
+intellicontext wrap copilot -- --model claude-sonnet-4-20250514
+intellicontext wrap copilot --backend anyllm --anyllm-provider groq -- --model gpt-4o
 ```
 
 | Option / arg | Default | Meaning |
@@ -768,12 +768,12 @@ headroom wrap copilot --backend anyllm --anyllm-provider groq -- --model gpt-4o
 
 Requires the `copilot` binary on the host. When a matching persistent deployment exists on the requested port, `wrap copilot` reuses or recovers it before falling back to an ephemeral proxy.
 
-### `headroom wrap aider`
+### `intellicontext wrap aider`
 
 ```bash
-headroom wrap aider
-headroom wrap aider -- --model gpt-4o
-headroom wrap aider --backend litellm-vertex --region us-central1
+intellicontext wrap aider
+intellicontext wrap aider -- --model gpt-4o
+intellicontext wrap aider --backend litellm-vertex --region us-central1
 ```
 
 | Option / arg | Default | Meaning |
@@ -790,12 +790,12 @@ headroom wrap aider --backend litellm-vertex --region us-central1
 
 Requires the `aider` binary on the host.
 
-### `headroom wrap cursor`
+### `intellicontext wrap cursor`
 
 ```bash
-headroom wrap cursor
-headroom wrap cursor --port 9999
-headroom wrap cursor --no-rtk
+intellicontext wrap cursor
+intellicontext wrap cursor --port 9999
+intellicontext wrap cursor --no-rtk
 ```
 
 | Option | Default | Meaning |
@@ -808,38 +808,38 @@ headroom wrap cursor --no-rtk
 
 This command prints Cursor configuration instructions and waits while the proxy stays up. It does **not** launch Cursor directly.
 
-### `headroom wrap openclaw`
+### `intellicontext wrap openclaw`
 
 ```bash
-headroom wrap openclaw
-headroom wrap openclaw --plugin-path ./plugins/openclaw
+intellicontext wrap openclaw
+intellicontext wrap openclaw --plugin-path ./plugins/openclaw
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--plugin-path` | unset | Local plugin source directory |
-| `--plugin-spec` | `headroom-ai/openclaw` | NPM plugin spec |
+| `--plugin-spec` | `intellicontext-ai/openclaw` | NPM plugin spec |
 | `--skip-build` | off | Skip local `npm install` / build steps |
 | `--copy` | off | Copy plugin instead of linked install |
-| `--proxy-port` | `8787` | Headroom proxy port |
+| `--proxy-port` | `8787` | IntelliContext proxy port |
 | `--startup-timeout-ms` | `20000` | Proxy startup timeout |
-| `--gateway-provider-id` | repeatable | OpenClaw provider IDs routed through Headroom |
+| `--gateway-provider-id` | repeatable | OpenClaw provider IDs routed through IntelliContext |
 | `--python-path` | unset | Python launcher override |
 | `--no-auto-start` | off | Disable plugin auto-start behavior |
 | `--no-restart` | off | Do not restart the OpenClaw gateway |
 | `--verbose`, `-v` | off | Verbose output |
 
-Requires the `openclaw` binary on the host, and local-source mode may also require `npm`. In Docker-native mode, the installed host wrapper drives the host `openclaw` CLI while the plugin auto-starts the host `headroom` wrapper from `PATH`.
+Requires the `openclaw` binary on the host, and local-source mode may also require `npm`. In Docker-native mode, the installed host wrapper drives the host `openclaw` CLI while the plugin auto-starts the host `intellicontext` wrapper from `PATH`.
 
-## `headroom unwrap`
+## `intellicontext unwrap`
 
 Undo durable wrapping for supported tools.
 
-### `headroom unwrap openclaw`
+### `intellicontext unwrap openclaw`
 
 ```bash
-headroom unwrap openclaw
-headroom unwrap openclaw --no-restart
+intellicontext unwrap openclaw
+intellicontext unwrap openclaw --no-restart
 ```
 
 | Option | Default | Meaning |
@@ -847,7 +847,7 @@ headroom unwrap openclaw --no-restart
 | `--no-restart` | off | Do not restart the OpenClaw gateway |
 | `--verbose`, `-v` | off | Verbose output |
 
-This disables the Headroom OpenClaw plugin and restores the legacy context engine slot.
+This disables the IntelliContext OpenClaw plugin and restores the legacy context engine slot.
 
 ## Docker-native parity matrix
 
@@ -855,29 +855,29 @@ This matrix compares the **Python CLI contract** to the Docker-native host wrapp
 
 Legend:
 
-- **native in container** — the command runs entirely inside the Headroom container
-- **host-bridged** — Headroom runs in Docker, but the wrapped external tool still runs on the host
+- **native in container** — the command runs entirely inside the IntelliContext container
+- **host-bridged** — IntelliContext runs in Docker, but the wrapped external tool still runs on the host
 
 | Command path | Python CLI | Docker-native wrapper | Parity |
 |---|---|---|---|
-| `headroom proxy` | native | native in container | full |
-| `headroom learn` | native | native in container | full |
-| `headroom perf` | native | native in container | full |
-| `headroom evals memory` | native | native in container | full |
-| `headroom evals memory-v2` | native | native in container | full |
-| `headroom memory ...` | native (when memory deps are available) | native in container | full |
-| `headroom mcp install` | native | native in container | full |
-| `headroom mcp uninstall` | native | native in container | full |
-| `headroom mcp status` | native | native in container | full |
-| `headroom mcp serve` | native | native in container | full |
-| `headroom install apply|status|start|stop|restart|remove` | native | Docker-native wrapper for `persistent-docker`; compose remains an alternative | partial |
-| `headroom wrap claude` | native | host-bridged | partial |
-| `headroom wrap copilot` | native | not implemented in Docker-native wrapper | none |
-| `headroom wrap codex` | native | host-bridged | partial |
-| `headroom wrap aider` | native | host-bridged | partial |
-| `headroom wrap cursor` | native | host-bridged | partial |
-| `headroom wrap openclaw` | native | host-bridged | partial |
-| `headroom unwrap openclaw` | native | host-bridged | partial |
+| `intellicontext proxy` | native | native in container | full |
+| `intellicontext learn` | native | native in container | full |
+| `intellicontext perf` | native | native in container | full |
+| `intellicontext evals memory` | native | native in container | full |
+| `intellicontext evals memory-v2` | native | native in container | full |
+| `intellicontext memory ...` | native (when memory deps are available) | native in container | full |
+| `intellicontext mcp install` | native | native in container | full |
+| `intellicontext mcp uninstall` | native | native in container | full |
+| `intellicontext mcp status` | native | native in container | full |
+| `intellicontext mcp serve` | native | native in container | full |
+| `intellicontext install apply|status|start|stop|restart|remove` | native | Docker-native wrapper for `persistent-docker`; compose remains an alternative | partial |
+| `intellicontext wrap claude` | native | host-bridged | partial |
+| `intellicontext wrap copilot` | native | not implemented in Docker-native wrapper | none |
+| `intellicontext wrap codex` | native | host-bridged | partial |
+| `intellicontext wrap aider` | native | host-bridged | partial |
+| `intellicontext wrap cursor` | native | host-bridged | partial |
+| `intellicontext wrap openclaw` | native | host-bridged | partial |
+| `intellicontext unwrap openclaw` | native | host-bridged | partial |
 
 For the Docker-native execution model itself, see [Docker-Native Install](docker-install.md). For persistent service/task/docker lifecycle management, see [Persistent Installs](persistent-installs.md).
 
@@ -885,8 +885,8 @@ For the Docker-native execution model itself, see [Docker-Native Install](docker
 
 These exist in code but are intentionally excluded from normal user docs:
 
-- `headroom memory-eval`
-- `headroom memory-eval-v2`
+- `intellicontext memory-eval`
+- `intellicontext memory-eval-v2`
 - hidden internal `--prepare-only` flags on `wrap` subcommands
 
-If you are documenting operational behavior or debugging internal wrapper flows, refer to the implementation in `headroom/cli/wrap.py`.
+If you are documenting operational behavior or debugging internal wrapper flows, refer to the implementation in `intellicontext/cli/wrap.py`.

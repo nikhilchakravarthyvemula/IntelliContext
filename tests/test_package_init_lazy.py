@@ -11,22 +11,22 @@ from importlib.metadata import PackageNotFoundError
 from pathlib import Path
 from unittest.mock import patch
 
-import headroom._version as version_module
+import intellicontext._version as version_module
 
 
-def test_headroom_import_stays_lazy() -> None:
+def test_intellicontext_import_stays_lazy() -> None:
     script = textwrap.dedent(
         """
         import json
         import sys
 
-        import headroom
+        import intellicontext
 
         print(json.dumps({
-            "version": headroom.__version__,
-            "cache_loaded": "headroom.cache" in sys.modules,
-            "models_registry_loaded": "headroom.models.registry" in sys.modules,
-            "memory_loaded": "headroom.memory" in sys.modules,
+            "version": intellicontext.__version__,
+            "cache_loaded": "intellicontext.cache" in sys.modules,
+            "models_registry_loaded": "intellicontext.models.registry" in sys.modules,
+            "memory_loaded": "intellicontext.memory" in sys.modules,
         }))
         """
     )
@@ -53,7 +53,7 @@ def test_version_prefers_installed_distribution_metadata() -> None:
     ):
         assert version_module.get_version() == "9.8.7"
 
-    package_version.assert_called_once_with("headroom-ai")
+    package_version.assert_called_once_with("intellicontext-ai")
 
 
 def test_version_reports_unknown_when_distribution_metadata_is_missing() -> None:
@@ -81,10 +81,10 @@ def test_proxy_package_import_does_not_eagerly_load_server() -> None:
         import json
         import sys
 
-        import headroom.proxy
+        import intellicontext.proxy
 
         print(json.dumps({
-            "server_loaded": "headroom.proxy.server" in sys.modules,
+            "server_loaded": "intellicontext.proxy.server" in sys.modules,
         }))
         """
     )
@@ -106,11 +106,11 @@ def test_proxy_server_import_skips_litellm_backend() -> None:
         import json
         import sys
 
-        import headroom.proxy.server
+        import intellicontext.proxy.server
 
         print(json.dumps({
-            "litellm_backend_loaded": "headroom.backends.litellm" in sys.modules,
-            "anyllm_backend_loaded": "headroom.backends.anyllm" in sys.modules,
+            "litellm_backend_loaded": "intellicontext.backends.litellm" in sys.modules,
+            "anyllm_backend_loaded": "intellicontext.backends.anyllm" in sys.modules,
             "litellm_loaded": "litellm" in sys.modules,
         }))
         """
@@ -145,7 +145,7 @@ def test_dynamic_detector_import_skips_optional_ml_dependencies(tmp_path: Path) 
         import json
         import sys
 
-        import headroom.cache.dynamic_detector
+        import intellicontext.cache.dynamic_detector
 
         print(json.dumps({
             "spacy_loaded": "spacy" in sys.modules,
@@ -174,7 +174,7 @@ def test_dynamic_detector_import_skips_optional_ml_dependencies(tmp_path: Path) 
 
 
 def test_compress_spreadsheet_public_import_survives_ort_pin() -> None:
-    """`from headroom import compress_spreadsheet` stays eagerly exported, and the
+    """`from intellicontext import compress_spreadsheet` stays eagerly exported, and the
     Windows ORT dylib pin still runs before the `.compress` import.
 
     The pin (`ensure_ort_dylib_pinned`) was inserted above the eager `.compress`
@@ -186,11 +186,11 @@ def test_compress_spreadsheet_public_import_survives_ort_pin() -> None:
         """
         import json
 
-        import headroom
-        from headroom import compress_spreadsheet
+        import intellicontext
+        from intellicontext import compress_spreadsheet
 
         print(json.dumps({
-            "eager": "compress_spreadsheet" in headroom.__dict__,
+            "eager": "compress_spreadsheet" in intellicontext.__dict__,
             "callable": callable(compress_spreadsheet),
         }))
         """

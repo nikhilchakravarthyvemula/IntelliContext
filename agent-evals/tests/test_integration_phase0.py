@@ -3,7 +3,7 @@
 Proves the leaf modules compose with NO real I/O. Everything is real except the proxy spawn,
 the harness rollout, and the grader: real ``parse_savings_headers`` + ``SavingsStore`` +
 ``make_response_hook`` (exercised through a synthetic httpx.Response carrying real
-``x-headroom-*`` headers), the real ``Orchestrator``/``Journal``, the real ``ArmHandle``
+``x-intellicontext-*`` headers), the real ``Orchestrator``/``Journal``, the real ``ArmHandle``
 savings delegation, and the real ``build_scorecard``/``render_scorecard``.
 
 Each arm owns its own SavingsStore (mirroring reality: one proxy + one client shim + one store
@@ -64,7 +64,7 @@ class FakeArm:
 
     async def __aenter__(self) -> ArmHandle:
         self._active.store = self.store
-        self._active.emits_headers = self.spec.name == ArmName.B_HEADROOM
+        self._active.emits_headers = self.spec.name == ArmName.B_INTELLICONTEXT
         return self.handle
 
     async def __aexit__(
@@ -78,7 +78,7 @@ class FakeArm:
 
 class FakeHarness:
     """Rollout fake. For the compression arm it simulates one optimized response by driving the
-    REAL response hook with a synthetic httpx.Response carrying real x-headroom headers."""
+    REAL response hook with a synthetic httpx.Response carrying real x-intellicontext headers."""
 
     name = "fake"
     version = "0.0.0"
@@ -147,7 +147,7 @@ async def test_phase0_pipeline_composes(tmp_path: Path) -> None:
     arms = [
         _arm(ArmName.A0_DIRECT, None, pricing, active),
         _arm(ArmName.A1_PASSTHROUGH, ProxyMode.OFF, pricing, active),
-        _arm(ArmName.B_HEADROOM, ProxyMode.TOKEN, pricing, active),
+        _arm(ArmName.B_INTELLICONTEXT, ProxyMode.TOKEN, pricing, active),
     ]
     # B resolves both tasks; A1 resolves only t1 -> accuracy delta = 1.0 - 0.5 = 0.5.
     grader = FakeGrader({"t1": True, "t2": True})
@@ -172,19 +172,19 @@ async def test_phase0_pipeline_composes(tmp_path: Path) -> None:
     by_arm = {s.arm: s for s in scorecard.arms}
 
     # All three arms present.
-    assert set(by_arm) == {ArmName.A0_DIRECT, ArmName.A1_PASSTHROUGH, ArmName.B_HEADROOM}
+    assert set(by_arm) == {ArmName.A0_DIRECT, ArmName.A1_PASSTHROUGH, ArmName.B_INTELLICONTEXT}
     # Resolved rates reflect the graders.
-    assert by_arm[ArmName.B_HEADROOM].resolved_rate == pytest.approx(1.0)
+    assert by_arm[ArmName.B_INTELLICONTEXT].resolved_rate == pytest.approx(1.0)
     assert by_arm[ArmName.A1_PASSTHROUGH].resolved_rate == pytest.approx(0.5)
-    # Only the compression arm captured savings (the others produced no x-headroom headers).
-    assert by_arm[ArmName.B_HEADROOM].median_savings_percent == pytest.approx(60.0)
+    # Only the compression arm captured savings (the others produced no x-intellicontext headers).
+    assert by_arm[ArmName.B_INTELLICONTEXT].median_savings_percent == pytest.approx(60.0)
     assert by_arm[ArmName.A0_DIRECT].median_savings_percent == pytest.approx(0.0)
     assert by_arm[ArmName.A1_PASSTHROUGH].median_savings_percent == pytest.approx(0.0)
     # Naive accuracy delta = B - A1.
     assert scorecard.accuracy_delta_b_vs_a1 == pytest.approx(0.5)
 
     rendered = render_scorecard(scorecard)
-    assert "b_headroom" in rendered
+    assert "b_intellicontext" in rendered
     assert "Phase 1" in rendered  # honest: no CI/verdict yet
 
 
@@ -194,7 +194,7 @@ async def test_savings_attributed_per_task_via_real_handle(tmp_path: Path) -> No
 
     pricing = Pricing(input_usd_per_1m=2.0)
     active = _Active()
-    b = _arm(ArmName.B_HEADROOM, ProxyMode.TOKEN, pricing, active)
+    b = _arm(ArmName.B_INTELLICONTEXT, ProxyMode.TOKEN, pricing, active)
     settings = Settings(stats={"k_runs": 1})  # type: ignore[arg-type]
     journal = Journal(tmp_path)
     harness = FakeHarness(pricing, active)

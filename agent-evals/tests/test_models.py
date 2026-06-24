@@ -61,8 +61,8 @@ def test_savings_carries_flags(pricing: Pricing) -> None:
 
 
 def test_task_result_cell_key() -> None:
-    tr = TaskResult(task_id="t1", arm=ArmName.B_HEADROOM, run_index=3, resolved=True)
-    assert tr.cell_key == ("t1", "b_headroom", 3)
+    tr = TaskResult(task_id="t1", arm=ArmName.B_INTELLICONTEXT, run_index=3, resolved=True)
+    assert tr.cell_key == ("t1", "b_intellicontext", 3)
 
 
 def test_equivalence_verdict_roundtrip() -> None:
@@ -84,4 +84,4 @@ def test_run_savings_optional_preserved_tokens() -> None:
 def test_arm_name_values_are_stable() -> None:
     # Journal keys depend on these string values; guard against accidental renames.
     assert ArmName.A1_PASSTHROUGH.value == "a1_passthrough"
-    assert ArmName.B_HEADROOM.value == "b_headroom"
+    assert ArmName.B_INTELLICONTEXT.value == "b_intellicontext"

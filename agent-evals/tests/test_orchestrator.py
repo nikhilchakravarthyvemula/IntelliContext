@@ -111,7 +111,7 @@ class FakeHarness:
                 raise RuntimeError(f"boom: {task.task_id}")
             return RolloutResult(
                 task_id=task.task_id,
-                arm=ArmName.B_HEADROOM,
+                arm=ArmName.B_INTELLICONTEXT,
                 run_index=run_index,
                 prediction=f"patch-{task.task_id}-{run_index}",
                 trajectory_path=workdir / "trajectory.json",
@@ -151,12 +151,12 @@ class FakeGrader:
 
 
 @pytest.fixture
-def headroom_spec() -> ArmSpec:
+def intellicontext_spec() -> ArmSpec:
     return ArmSpec(
-        name=ArmName.B_HEADROOM,
+        name=ArmName.B_INTELLICONTEXT,
         provider=Provider.ANTHROPIC,
         proxy_mode=ProxyMode.TOKEN,
-        label="headroom",
+        label="intellicontext",
     )
 
 
@@ -185,18 +185,18 @@ def test_journal_missing_file_is_empty(tmp_path: Path) -> None:
 
 def test_journal_append_and_load(tmp_path: Path, pricing: Pricing) -> None:
     journal = Journal(tmp_path)
-    r = TaskResult(task_id="t1", arm=ArmName.B_HEADROOM, run_index=0, resolved=True)
+    r = TaskResult(task_id="t1", arm=ArmName.B_INTELLICONTEXT, run_index=0, resolved=True)
     journal.append(r)
-    journal.append(TaskResult(task_id="t2", arm=ArmName.B_HEADROOM, run_index=1, resolved=False))
+    journal.append(TaskResult(task_id="t2", arm=ArmName.B_INTELLICONTEXT, run_index=1, resolved=False))
 
     results = journal.all_results()
     assert [x.cell_key for x in results] == [
-        ("t1", "b_headroom", 0),
-        ("t2", "b_headroom", 1),
+        ("t1", "b_intellicontext", 0),
+        ("t2", "b_intellicontext", 1),
     ]
     assert journal.load_completed() == {
-        ("t1", "b_headroom", 0),
-        ("t2", "b_headroom", 1),
+        ("t1", "b_intellicontext", 0),
+        ("t2", "b_intellicontext", 1),
     }
 
 
@@ -214,9 +214,9 @@ def test_journal_tolerates_blank_lines(tmp_path: Path) -> None:
 # --------------------------------------------------------------------------------------------- #
 
 
-async def test_full_run(tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec) -> None:
+async def test_full_run(tmp_path: Path, pricing: Pricing, intellicontext_spec: ArmSpec) -> None:
     tasks = _tasks("t1", "t2")
-    arm = FakeArm(headroom_spec, pricing)
+    arm = FakeArm(intellicontext_spec, pricing)
     harness = FakeHarness()
     grader = FakeGrader({"t1": True, "t2": False})
     journal = Journal(tmp_path)
@@ -228,10 +228,10 @@ async def test_full_run(tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec
     assert len(results) == 4
     keys = {r.cell_key for r in results}
     assert keys == {
-        ("t1", "b_headroom", 0),
-        ("t2", "b_headroom", 0),
-        ("t1", "b_headroom", 1),
-        ("t2", "b_headroom", 1),
+        ("t1", "b_intellicontext", 0),
+        ("t2", "b_intellicontext", 0),
+        ("t1", "b_intellicontext", 1),
+        ("t2", "b_intellicontext", 1),
     }
     # resolved flags match the grader map.
     for r in results:
@@ -248,15 +248,15 @@ async def test_full_run(tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec
 
 
 async def test_resume_skips_completed_cells(
-    tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec
+    tmp_path: Path, pricing: Pricing, intellicontext_spec: ArmSpec
 ) -> None:
     tasks = _tasks("t1", "t2")
     journal = Journal(tmp_path)
     # Pre-write 2 of the 4 cells (run_index 0 for both tasks).
-    journal.append(TaskResult(task_id="t1", arm=ArmName.B_HEADROOM, run_index=0, resolved=True))
-    journal.append(TaskResult(task_id="t2", arm=ArmName.B_HEADROOM, run_index=0, resolved=False))
+    journal.append(TaskResult(task_id="t1", arm=ArmName.B_INTELLICONTEXT, run_index=0, resolved=True))
+    journal.append(TaskResult(task_id="t2", arm=ArmName.B_INTELLICONTEXT, run_index=0, resolved=False))
 
-    arm = FakeArm(headroom_spec, pricing)
+    arm = FakeArm(intellicontext_spec, pricing)
     harness = FakeHarness()
     grader = FakeGrader({"t1": True, "t2": True})
     orch = Orchestrator(_settings(tmp_path, k_runs=2), [arm], harness, grader, journal)
@@ -274,9 +274,9 @@ async def test_resume_skips_completed_cells(
     assert grader.grade_calls == 1
 
 
-async def test_error_capture(tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec) -> None:
+async def test_error_capture(tmp_path: Path, pricing: Pricing, intellicontext_spec: ArmSpec) -> None:
     tasks = _tasks("t1", "t2")
-    arm = FakeArm(headroom_spec, pricing)
+    arm = FakeArm(intellicontext_spec, pricing)
     harness = FakeHarness(raise_on={"t2"})
     grader = FakeGrader({"t1": True, "t2": True})
     journal = Journal(tmp_path)
@@ -298,9 +298,9 @@ async def test_error_capture(tmp_path: Path, pricing: Pricing, headroom_spec: Ar
     assert "t1" in grader.last_predictions
 
 
-async def test_timeout_capture(tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec) -> None:
+async def test_timeout_capture(tmp_path: Path, pricing: Pricing, intellicontext_spec: ArmSpec) -> None:
     tasks = _tasks("t1")
-    arm = FakeArm(headroom_spec, pricing)
+    arm = FakeArm(intellicontext_spec, pricing)
     harness = FakeHarness(delay_s=0.2)
     grader = FakeGrader({"t1": True})
     journal = Journal(tmp_path)
@@ -324,10 +324,10 @@ async def test_timeout_capture(tmp_path: Path, pricing: Pricing, headroom_spec: 
 
 
 async def test_grader_called_once_per_run_index(
-    tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec
+    tmp_path: Path, pricing: Pricing, intellicontext_spec: ArmSpec
 ) -> None:
     tasks = _tasks("t1", "t2", "t3")
-    arm = FakeArm(headroom_spec, pricing)
+    arm = FakeArm(intellicontext_spec, pricing)
     harness = FakeHarness()
     grader = FakeGrader({"t1": True, "t2": True, "t3": False})
     journal = Journal(tmp_path)
@@ -340,10 +340,10 @@ async def test_grader_called_once_per_run_index(
 
 
 async def test_concurrency_cap_respected(
-    tmp_path: Path, pricing: Pricing, headroom_spec: ArmSpec
+    tmp_path: Path, pricing: Pricing, intellicontext_spec: ArmSpec
 ) -> None:
     tasks = _tasks("t1", "t2", "t3", "t4", "t5", "t6")
-    arm = FakeArm(headroom_spec, pricing)
+    arm = FakeArm(intellicontext_spec, pricing)
     # Each rollout holds for a beat so several overlap, exposing the semaphore cap.
     harness = FakeHarness(delay_s=0.05)
     grader = FakeGrader(dict.fromkeys(["t1", "t2", "t3", "t4", "t5", "t6"], True))

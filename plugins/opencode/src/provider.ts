@@ -1,4 +1,4 @@
-export interface HeadroomModelMapping {
+export interface IntelliContextModelMapping {
   name: string;
   limit: {
     context: number;
@@ -6,14 +6,14 @@ export interface HeadroomModelMapping {
   };
 }
 
-export interface HeadroomProviderOptions {
+export interface IntelliContextProviderOptions {
   proxyBaseUrl?: string;
   proxyPort?: number;
   defaultModel?: string;
-  models?: Record<string, HeadroomModelMapping>;
+  models?: Record<string, IntelliContextModelMapping>;
 }
 
-export const DEFAULT_MODELS: Record<string, HeadroomModelMapping> = {
+export const DEFAULT_MODELS: Record<string, IntelliContextModelMapping> = {
   "claude-sonnet-4-6": {
     name: "Claude Sonnet 4.6",
     limit: { context: 200000, output: 16384 },
@@ -38,35 +38,35 @@ export const DEFAULT_MODELS: Record<string, HeadroomModelMapping> = {
 
 export const DEFAULT_MODEL = "claude-sonnet-4-6";
 
-function resolveBaseUrl(options: HeadroomProviderOptions): string {
+function resolveBaseUrl(options: IntelliContextProviderOptions): string {
   if (options.proxyBaseUrl) return options.proxyBaseUrl.replace(/\/+$/, "");
   const port = options.proxyPort ?? 8787;
   return `http://127.0.0.1:${port}`;
 }
 
-export interface HeadroomProvider {
+export interface IntelliContextProvider {
   npm: string;
   name: string;
   options: {
     baseURL: string;
     apiKey?: string;
   };
-  models: Record<string, HeadroomModelMapping>;
+  models: Record<string, IntelliContextModelMapping>;
 }
 
-export function createHeadroomProvider(
-  options: HeadroomProviderOptions = {},
-): HeadroomProvider {
+export function createIntelliContextProvider(
+  options: IntelliContextProviderOptions = {},
+): IntelliContextProvider {
   const baseUrl = resolveBaseUrl(options);
   const models = options.models ?? DEFAULT_MODELS;
 
   return {
     npm: "@ai-sdk/openai-compatible",
-    name: "Headroom Proxy",
+    name: "IntelliContext Proxy",
     options: { baseURL: `${baseUrl}/v1` },
     models: Object.fromEntries(
       Object.entries(models).map(([id, mapping]) => [
-        `headroom/${id}`,
+        `intellicontext/${id}`,
         mapping,
       ]),
     ),
@@ -74,19 +74,19 @@ export function createHeadroomProvider(
 }
 
 export function buildOpencodeConfigContent(
-  options: HeadroomProviderOptions = {},
+  options: IntelliContextProviderOptions = {},
 ): Record<string, unknown> {
   const defaultModel = options.defaultModel ?? DEFAULT_MODEL;
-  const provider = createHeadroomProvider(options);
+  const provider = createIntelliContextProvider(options);
 
   return {
-    provider: { headroom: provider },
-    model: `headroom/${defaultModel}`,
+    provider: { intellicontext: provider },
+    model: `intellicontext/${defaultModel}`,
   };
 }
 
 export function buildOpencodeConfigContentJson(
-  options: HeadroomProviderOptions = {},
+  options: IntelliContextProviderOptions = {},
 ): string {
   return JSON.stringify(buildOpencodeConfigContent(options));
 }

@@ -27,9 +27,9 @@ class StatsConfig(BaseModel):
 
 
 class ProxyLaunchConfig(BaseModel):
-    """How arms.py launches and probes the Headroom proxy. No command is hardcoded in logic."""
+    """How arms.py launches and probes the IntelliContext proxy. No command is hardcoded in logic."""
 
-    headroom_cmd: list[str] = Field(default_factory=lambda: ["headroom", "proxy"])
+    intellicontext_cmd: list[str] = Field(default_factory=lambda: ["intellicontext", "proxy"])
     port_range_start: int = Field(default=18800, ge=1024, le=65535)
     port_range_end: int = Field(default=18900, ge=1024, le=65535)
     readyz_path: str = "/readyz"

@@ -41,8 +41,8 @@ plugins/
 !plugins/
 !plugins/openclaw/
 !plugins/openclaw/**
-!plugins/headroom-agent-hooks/
-!plugins/headroom-agent-hooks/**
+!plugins/intellicontext-agent-hooks/
+!plugins/intellicontext-agent-hooks/**
 node_modules/
 *.tgz
 

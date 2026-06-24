@@ -141,7 +141,7 @@ const integrations: {
     title: 'LangChain',
     description:
       'Wrap any chat model. Supports memory, retrievers, tools, streaming, async.',
-    code: 'from headroom.integrations.langchain import HeadroomChatModel\nllm = HeadroomChatModel(ChatOpenAI())',
+    code: 'from intellicontext.integrations.langchain import IntelliContextChatModel\nllm = IntelliContextChatModel(ChatOpenAI())',
     lang: 'python',
     href: '/docs/langchain',
   },
@@ -149,7 +149,7 @@ const integrations: {
     title: 'Agno',
     description:
       'Full agent framework integration with observability hooks.',
-    code: 'from headroom.integrations.agno import HeadroomAgnoModel\nmodel = HeadroomAgnoModel(Claude())\nagent = Agent(model=model)',
+    code: 'from intellicontext.integrations.agno import IntelliContextAgnoModel\nmodel = IntelliContextAgnoModel(Claude())\nagent = Agent(model=model)',
     lang: 'python',
     href: '/docs/agno',
   },
@@ -157,15 +157,15 @@ const integrations: {
     title: 'Strands',
     description:
       'Model wrapping + tool output hook provider for Strands Agents.',
-    code: 'from headroom.integrations.strands import HeadroomStrandsModel\nmodel = HeadroomStrandsModel(...)\nagent = Agent(model=model)',
+    code: 'from intellicontext.integrations.strands import IntelliContextStrandsModel\nmodel = IntelliContextStrandsModel(...)\nagent = Agent(model=model)',
     lang: 'python',
     href: '/docs/strands',
   },
   {
     title: 'MCP Tools',
     description:
-      'Three tools for Claude Code, Cursor, or any MCP client: headroom_compress, headroom_retrieve, headroom_stats.',
-    code: 'headroom mcp install && claude',
+      'Three tools for Claude Code, Cursor, or any MCP client: intellicontext_compress, intellicontext_retrieve, intellicontext_stats.',
+    code: 'intellicontext mcp install && claude',
     lang: 'bash',
     href: '/docs/mcp',
   },
@@ -173,15 +173,15 @@ const integrations: {
     title: 'TypeScript SDK',
     description:
       'compress(), Vercel AI SDK middleware, OpenAI and Anthropic client wrappers.',
-    code: 'npm install headroom-ai',
+    code: 'npm install intellicontext-ai',
     lang: 'bash',
     href: '/docs/vercel-ai-sdk',
   },
   {
     title: 'Vercel AI SDK',
     description:
-      'One-liner withHeadroom() or headroomMiddleware() for any Vercel AI SDK model.',
-    code: "import { withHeadroom } from 'headroom-ai/vercel-ai'\nconst model = withHeadroom(openai('gpt-4o'))",
+      'One-liner withIntelliContext() or intellicontextMiddleware() for any Vercel AI SDK model.',
+    code: "import { withIntelliContext } from 'intellicontext-ai/vercel-ai'\nconst model = withIntelliContext(openai('gpt-4o'))",
     lang: 'typescript',
     href: '/docs/vercel-ai-sdk',
   },

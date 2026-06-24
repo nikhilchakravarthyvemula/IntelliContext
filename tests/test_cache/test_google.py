@@ -4,9 +4,9 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from headroom.cache import CacheConfig, GoogleCacheOptimizer, OptimizationContext
-from headroom.cache.base import CacheStrategy
-from headroom.cache.google import (
+from intellicontext.cache import CacheConfig, GoogleCacheOptimizer, OptimizationContext
+from intellicontext.cache.base import CacheStrategy
+from intellicontext.cache.google import (
     GOOGLE_CACHE_DISCOUNT,
     GOOGLE_MIN_CACHE_TOKENS,
     CacheabilityAnalysis,

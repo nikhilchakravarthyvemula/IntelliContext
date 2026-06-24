@@ -14,7 +14,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from headroom.proxy.server import ProxyConfig, create_app
+from intellicontext.proxy.server import ProxyConfig, create_app
 
 GATED = [
     ("get", "/transformations/feed"),
@@ -95,7 +95,7 @@ def _client(*, loopback: bool) -> TestClient:
 def test_health_config_block_is_loopback_only(monkeypatch: pytest.MonkeyPatch) -> None:
     """/health stays reachable for monitors but hides the `config` block (which
     echoes upstream API URLs + backend settings) from non-loopback callers."""
-    monkeypatch.setenv("HEADROOM_SKIP_UPSTREAM_CHECK", "1")
+    monkeypatch.setenv("INTELLICONTEXT_SKIP_UPSTREAM_CHECK", "1")
 
     network = _client(loopback=False).get("/health")
     assert network.status_code == 200
