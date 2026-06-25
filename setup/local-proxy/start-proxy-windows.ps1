@@ -6,9 +6,9 @@
   through it. Reads all settings from .\intellicontext.env.
 
   Usage (PowerShell):
-    .\setup-copilot-windows.ps1            # start proxy (+ launch Copilot if LAUNCH_COPILOT=1)
-    .\setup-copilot-windows.ps1 -Command stop      # stop the proxy this script started
-    .\setup-copilot-windows.ps1 -Command status    # show proxy health + live savings
+    .\start-proxy-windows.ps1            # start proxy (+ launch Copilot if LAUNCH_COPILOT=1)
+    .\start-proxy-windows.ps1 -Command stop      # stop the proxy this script started
+    .\start-proxy-windows.ps1 -Command status    # show proxy health + live savings
 
   If scripts are blocked, run once:
     Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
@@ -137,4 +137,4 @@ if ($mode -eq 'subscription') {
 }
 
 Write-Host ""
-Write-Host "Live savings:  .\setup-copilot-windows.ps1 -Command status   |   stop: .\setup-copilot-windows.ps1 -Command stop" -ForegroundColor DarkGray
+Write-Host "Live savings:  .\start-proxy-windows.ps1 -Command status   |   stop: .\start-proxy-windows.ps1 -Command stop" -ForegroundColor DarkGray

@@ -1,0 +1,14 @@
+{
+  "$comment": "Template for VS Code .vscode/mcp.json — the install scripts copy this in and replace __INTELLICONTEXT_CMD__ with the resolved intellicontext path. You can also paste it manually and edit the command.",
+  "servers": {
+    "intellicontext": {
+      "type": "stdio",
+      "command": "__INTELLICONTEXT_CMD__",
+      "args": ["mcp", "serve"],
+      "env": {
+        "INTELLICONTEXT_MCP_READ": "on",
+        "INTELLICONTEXT_PROXY_URL": "http://127.0.0.1:8787"
+      }
+    }
+  }
+}

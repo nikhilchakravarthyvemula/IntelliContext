@@ -6,9 +6,9 @@
 #  through it. Reads all settings from ./intellicontext.env.
 #
 #  Usage:
-#    ./setup-copilot-macos.sh           # start proxy (+ launch Copilot if LAUNCH_COPILOT=1)
-#    ./setup-copilot-macos.sh stop      # stop a proxy started by this script
-#    ./setup-copilot-macos.sh status    # show proxy health + live savings
+#    ./start-proxy-macos.sh           # start proxy (+ launch Copilot if LAUNCH_COPILOT=1)
+#    ./start-proxy-macos.sh stop      # stop a proxy started by this script
+#    ./start-proxy-macos.sh status    # show proxy health + live savings
 # ============================================================================
 set -euo pipefail
 
@@ -118,4 +118,4 @@ else
 fi
 
 say ""
-say "${c_dim}Live savings:  ./setup-copilot-macos.sh status   |   stop: ./setup-copilot-macos.sh stop${c_rst}"
+say "${c_dim}Live savings:  ./start-proxy-macos.sh status   |   stop: ./start-proxy-macos.sh stop${c_rst}"

@@ -75,8 +75,8 @@ READ_TOOL_NAME = "intellicontext_read"
 logger = logging.getLogger("intellicontext.ccr.mcp")
 
 # Feature flag: enable intellicontext_read tool (file read caching via CCR)
-# Set INTELLICONTEXT_MCP_READ=on to enable
-_READ_ENABLED = os.environ.get("INTELLICONTEXT_MCP_READ", "off").lower().strip() in (
+# Enabled by default; set INTELLICONTEXT_MCP_READ=off to disable.
+_READ_ENABLED = os.environ.get("INTELLICONTEXT_MCP_READ", "on").lower().strip() in (
     "on",
     "true",
     "1",

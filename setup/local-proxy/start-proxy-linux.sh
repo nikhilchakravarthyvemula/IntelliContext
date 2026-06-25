@@ -6,9 +6,9 @@
 #  through it. Reads all settings from ./intellicontext.env.
 #
 #  Usage:
-#    ./setup-copilot-linux.sh           # start proxy (+ launch Copilot if LAUNCH_COPILOT=1)
-#    ./setup-copilot-linux.sh stop      # stop a proxy started by this script
-#    ./setup-copilot-linux.sh status    # show proxy health + live savings
+#    ./start-proxy-linux.sh           # start proxy (+ launch Copilot if LAUNCH_COPILOT=1)
+#    ./start-proxy-linux.sh stop      # stop a proxy started by this script
+#    ./start-proxy-linux.sh status    # show proxy health + live savings
 # ============================================================================
 set -euo pipefail
 
@@ -119,4 +119,4 @@ else
 fi
 
 say ""
-say "${c_dim}Live savings:  ./setup-copilot-linux.sh status   |   stop: ./setup-copilot-linux.sh stop${c_rst}"
+say "${c_dim}Live savings:  ./start-proxy-linux.sh status   |   stop: ./start-proxy-linux.sh stop${c_rst}"
